@@ -54,10 +54,12 @@ export function getCountryKey() {
   const brand = getBrandConfig()
   const allowed = brand.countries || ['GB']
 
-  // App: nu există subdomeniu, țara e fixată de build-ul aplicației (app.brand.json).
+  // App: nu există subdomeniu și nici țară fixată la build. Țara vine din răspunsul
+  // de login (salvată în sesiune, RvdMobile.context). Înainte de login cade pe
+  // fallback-ul de mai jos (prima țară a brandului); vezi rvd-mobile-portals/docs/notes/country-before-login.md.
   if (IS_APP) {
-    const fixed = String(native()?.config?.country || import.meta.env.VITE_APP_COUNTRY || '').toUpperCase()
-    if (allowed.includes(fixed) && COUNTRIES[fixed]) return fixed
+    const fromLogin = String(native()?.context?.country || '').toUpperCase()
+    if (allowed.includes(fromLogin) && COUNTRIES[fromLogin]) return fromLogin
   }
 
   const queryOverride = readQueryCountryOverride()

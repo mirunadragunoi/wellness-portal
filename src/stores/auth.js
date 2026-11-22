@@ -2,6 +2,17 @@ import { defineStore } from 'pinia'
 import { api } from '@/services/api'
 import { IS_APP, native } from '@/config/platform'
 
+/**
+ * Țara din răspunsul de login, ca ISO alpha-2. Azi /wellness/auth/login întoarce
+ * `country` = id-ul numeric din billing.country (ISO-ul se calculează în SQL, dar nu
+ * e trimis). Până îl adaugă backend-ul (rvd-mobile-portals/docs/api/mobile-api-v1.md),
+ * un id numeric dă '' și aplicația rămâne pe țara implicită a brandului.
+ */
+function loginCountryIso(data) {
+  const raw = data?.country_iso || data?.country_iso_code || data?.country
+  return typeof raw === 'string' && /^[A-Za-z]{2}$/.test(raw) ? raw.toUpperCase() : ''
+}
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     isLoggedIn: false,
@@ -18,7 +29,7 @@ export const useAuthStore = defineStore('auth', {
       this.isLoggedIn = true
       // App: copia de încredere a sesiunii stă în Keystore/Keychain, nu doar în localStorage.
       if (IS_APP) {
-        native()?.session.save({ accessCode: code, country: data.country || '', savedAt: new Date().toISOString() })
+        native()?.session.save({ accessCode: code, country: loginCountryIso(data), savedAt: new Date().toISOString() })
           .catch(e => console.error('[app] session.save', e))
       }
       return data // { portal, country, profile }

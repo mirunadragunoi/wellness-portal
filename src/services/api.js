@@ -41,6 +41,14 @@ async function request(method, path, { params = {}, body = null } = {}) {
     body = { ...ctx, ...(body || {}) }
   }
 
+  // App: credențialele trec printr-un singur punct (RvdMobile.api.authorize):
+  // access_code în query/body (azi) sau Authorization: Bearer (flag portal.auth).
+  let headers = {}
+  if (IS_APP) {
+    const authorized = native()?.api?.authorize({ method, path, params, body, headers })
+    if (authorized) ({ params, body, headers } = authorized)
+  }
+
   const filteredParams = Object.fromEntries(
     Object.entries(params).filter(([, v]) => v !== null && v !== undefined)
   )
@@ -48,7 +56,7 @@ async function request(method, path, { params = {}, body = null } = {}) {
     url += '?' + new URLSearchParams(filteredParams)
   }
 
-  const options = { method, headers: {} }
+  const options = { method, headers }
   if (body !== null) {
     options.headers['Content-Type'] = 'application/json'
     options.body = JSON.stringify(body)
