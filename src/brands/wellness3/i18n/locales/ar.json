@@ -1,0 +1,49 @@
+{
+  "brand": {
+    "name": "[EN] Calmasoul",
+    "tagline": "[EN] Restore Your Soul",
+    "description": "[EN] Guided meditations, breathing rituals, and deep-focus tools for a calmer nervous system."
+  },
+  "nav": {
+    "cta": "[EN] Begin"
+  },
+  "hero": {
+    "badge": "[EN] Your path to inner peace",
+    "title_em": "[EN] stillness",
+    "title_line2": "[EN] within",
+    "subtitle": "[EN] Guided meditations, breathing rituals, and deep-focus tools designed for a calmer nervous system.",
+    "cta_primary": "[EN] Begin Your Journey",
+    "cta_secondary": "[EN] Log in"
+  },
+  "footer": {
+    "copy": "[EN] © 2026 Calmasoul. All rights reserved."
+  },
+  "auth": {
+    "signup_title": "[EN] Create your account",
+    "signup_subtitle": "[EN] Enter your phone number and access code to start your personalized journey.",
+    "login_subtitle": "[EN] Log in using your access code.",
+    "phone_label": "[EN] Phone number",
+    "phone_placeholder": "[EN] +40 700 000 000",
+    "signup_btn": "[EN] Create account",
+    "login_btn": "[EN] Log in",
+    "signup_link": "[EN] Sign up",
+    "no_code": "[EN] Don't have an access code yet?",
+    "no_code_info": "[EN] Access codes are provided with your wellness subscription. Contact your provider.",
+    "invalid_code": "[EN] Invalid access code. Please check and try again."
+  },
+  "onboarding": {
+    "step4_body": "[EN] Calmasoul has helped thousands of people reduce stress and sleep better."
+  },
+  "home": {
+    "recommended_title": "[EN] Recommended sessions"
+  },
+  "learn": {
+    "subtitle": "[EN] Science-backed articles for calm, recovery, and focus."
+  },
+  "progress": {
+    "title": "[EN] Your progress"
+  },
+  "profile": {
+    "title": "[EN] Your profile"
+  }
+}
