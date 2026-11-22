@@ -1,0 +1,28 @@
+{
+  "app": {
+    "welcome": {
+      "tagline": "Meditație, somn și liniște, în buzunarul tău.",
+      "have_code": "Am deja un cod de acces",
+      "subscribe": "Abonează-te",
+      "language": "Limba",
+      "privacy": "Politica de confidențialitate",
+      "terms": "Termeni și condiții"
+    },
+    "consent": {
+      "title": "Ajută-ne să îmbunătățim {brand}",
+      "text": "Cu acordul tău, colectăm statistici anonime de utilizare (ce ecrane deschizi, erorile aplicației). Nu colectăm numele, numărul de telefon sau ce scrii în aplicație.",
+      "accept": "Sunt de acord",
+      "decline": "Nu, mulțumesc",
+      "note": "Poți schimba oricând alegerea din profil."
+    },
+    "expired": {
+      "title": "Accesul tău a expirat",
+      "text": "Accesul tău {brand} nu mai este activ. Dacă ai un cod de acces nou, introdu-l mai jos.",
+      "text_store": "Accesul tău {brand} nu mai este activ. Te poți abona din aplicație sau poți introduce un cod nou.",
+      "subscribe": "Abonează-te",
+      "new_code": "Introdu un cod nou",
+      "retry": "Încearcă din nou",
+      "contact": "Contactează-ne"
+    }
+  }
+}

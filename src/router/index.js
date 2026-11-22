@@ -74,16 +74,31 @@ const routes = [
     name: 'landing',
     component: views.landing,
     meta: { public: true },
-    // App: landing-ul de marketing (CTA-uri de abonare, quiz-float, preț) nu apare.
-    ...(IS_APP ? { beforeEnter: () => ({ name: useAuthStore().isLoggedIn ? 'home' : 'login' }) } : {})
+    // App: landing-ul de marketing (CTA-uri de abonare, quiz-float, preț) nu apare;
+    // userul nelogat vede ecranul de start cu cele două intrări (cod / abonare prin store).
+    ...(IS_APP ? { beforeEnter: () => ({ name: useAuthStore().isLoggedIn ? 'home' : 'app-welcome' }) } : {})
   },
   ...(IS_APP
-    ? [{
-        path: '/access-expired',
-        name: 'access-expired',
-        component: () => import('@/auth/AccessExpiredView.vue'),
-        meta: { public: true }
-      }]
+    ? [
+        {
+          path: '/access-expired',
+          name: 'access-expired',
+          component: () => import('@/auth/AccessExpiredView.vue'),
+          meta: { public: true }
+        },
+        {
+          path: '/welcome',
+          name: 'app-welcome',
+          component: () => import('@/platform/views/AppWelcomeView.vue'),
+          meta: { public: true, hideForAuth: true }
+        },
+        {
+          path: '/consent',
+          name: 'app-consent',
+          component: () => import('@/platform/views/AppConsentView.vue'),
+          meta: { public: true }
+        }
+      ]
     : []),
   {
     path: '/login',

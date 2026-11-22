@@ -2,49 +2,46 @@
   <div class="expired">
     <div class="expired__card" role="alert">
       <Icon icon="lucide:lock-keyhole" class="expired__icon" aria-hidden="true" />
-      <h1 class="expired__title">{{ t('title') }}</h1>
-      <p class="expired__text">{{ t('text', { brand: brandName }) }}</p>
-      <!-- Fără link sau CTA de plată: în aplicație nu trimitem userul spre abonare
-           externă (App Store 3.1.1 / Google Play Payments). -->
-      <button type="button" class="expired__btn expired__btn--primary" @click="enterNewCode">
-        {{ t('new_code') }}
+      <h1 class="expired__title">{{ t('app.expired.title') }}</h1>
+      <p class="expired__text">{{ t(storePurchase ? 'app.expired.text_store' : 'app.expired.text', { brand: brandName }) }}</p>
+      <!-- Abonare DOAR prin Apple / Google (features.storePurchase, etapa 2). Niciodată un link
+           spre landing-urile de plată DCB (App Store 3.1.1 / Google Play Payments). -->
+      <button v-if="storePurchase" type="button" class="expired__btn expired__btn--primary" @click="subscribe">
+        {{ t('app.expired.subscribe') }}
       </button>
-      <button type="button" class="expired__btn" @click="retry">{{ t('retry') }}</button>
-      <RouterLink to="/contact" class="expired__link">{{ t('contact') }}</RouterLink>
+      <button
+        type="button"
+        class="expired__btn"
+        :class="{ 'expired__btn--primary': !storePurchase }"
+        @click="enterNewCode"
+      >
+        {{ t('app.expired.new_code') }}
+      </button>
+      <button type="button" class="expired__btn" @click="retry">{{ t('app.expired.retry') }}</button>
+      <RouterLink to="/contact" class="expired__link">{{ t('app.expired.contact') }}</RouterLink>
     </div>
   </div>
 </template>
 
 <script setup>
 // View PARTAJAT, înregistrat în router doar când VITE_PLATFORM=app.
-// Textele sunt locale (useI18n local) ca să nu atingem fișierele de traduceri în spike.
+// Textele (app.expired.*) vin din platform/locales, încărcate doar pe app.
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { getBrandConfig } from '@/config/brand'
+import { native } from '@/config/platform'
 
-const { t } = useI18n({
-  useScope: 'local',
-  messages: {
-    en: {
-      title: 'Your access has expired',
-      text: 'Your {brand} access is no longer active. If you have a new access code, enter it below.',
-      new_code: 'Enter a new access code',
-      retry: 'Try again',
-      contact: 'Contact us'
-    },
-    ro: {
-      title: 'Accesul tău a expirat',
-      text: 'Accesul tău {brand} nu mai este activ. Dacă ai un cod de acces nou, introdu-l mai jos.',
-      new_code: 'Introdu un cod nou',
-      retry: 'Încearcă din nou',
-      contact: 'Contactează-ne'
-    }
-  }
-})
+const { t } = useI18n()
 const router = useRouter()
 const auth = useAuthStore()
 const brandName = getBrandConfig().portalName
+const storePurchase = !!native()?.features?.storePurchase
+
+function subscribe() {
+  // Etapa 2: plata prin Google Play Billing / StoreKit.
+  console.warn('[app] storePurchase activ, dar fluxul de abonare din store nu e implementat încă')
+}
 
 function enterNewCode() {
   auth.logout()

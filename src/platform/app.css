@@ -1,0 +1,39 @@
+/*
+ * Stiluri DOAR pentru build-ul de aplicație (importat din platform/app.js).
+ * RTL / arabă: corecturile găsite în smoke testul V8 (rvd-mobile-portals/docs/spike-report.md).
+ *
+ * Fonturile (inclusiv cel arab) se servesc local din www/fonts/, injectate de
+ * sync-web-bundle (rvd-mobile-portals), nu de pe Google Fonts.
+ */
+
+/* 1. Font arab: fonturile display ale brandurilor (Cinzel, Cormorant, Playfair, Syne)
+      nu au glife arabe. Familia latină rămâne prima, pentru cifre și cuvinte latine. */
+html[lang='ar'] {
+  --font-body: 'DM Sans', 'Nunito', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-display: 'IBM Plex Sans Arabic', 'Cormorant Garamond', serif;
+}
+html[lang='ar'] body {
+  font-family: 'IBM Plex Sans Arabic', var(--font-body);
+}
+
+/* 2. letter-spacing rupe legăturile dintre literele arabe; uppercase nu are efect în arabă,
+      dar îl anulăm ca să nu transforme cuvintele latine amestecate. */
+html[dir='rtl'] *,
+html[dir='rtl'] *::before,
+html[dir='rtl'] *::after {
+  letter-spacing: normal !important;
+}
+html[lang='ar'] * {
+  text-transform: none !important;
+}
+
+/* 3. Iconițele direcționale (clasa adăugată de DirectionalIcon din platform/app.js). */
+html[dir='rtl'] .icon--dir {
+  transform: scaleX(-1);
+}
+
+/* 4. Valori numerice și intervale („5–10 min”) izolate de algoritmul bidi. */
+html[dir='rtl'] :is(time, .duration, [class*='duration'], [class*='__time'], [class*='__count']) {
+  unicode-bidi: isolate;
+  direction: ltr;
+}

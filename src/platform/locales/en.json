@@ -1,0 +1,28 @@
+{
+  "app": {
+    "welcome": {
+      "tagline": "Meditation, sleep and calm, in your pocket.",
+      "have_code": "I already have an access code",
+      "subscribe": "Subscribe",
+      "language": "Language",
+      "privacy": "Privacy policy",
+      "terms": "Terms of use"
+    },
+    "consent": {
+      "title": "Help us improve {brand}",
+      "text": "With your permission, we collect anonymous usage statistics (which screens you open, app errors). We do not collect your name, phone number or what you write in the app.",
+      "accept": "Allow",
+      "decline": "No, thanks",
+      "note": "You can change this at any time in your profile."
+    },
+    "expired": {
+      "title": "Your access has expired",
+      "text": "Your {brand} access is no longer active. If you have a new access code, enter it below.",
+      "text_store": "Your {brand} access is no longer active. You can subscribe in the app or enter a new access code.",
+      "subscribe": "Subscribe",
+      "new_code": "Enter a new access code",
+      "retry": "Try again",
+      "contact": "Contact us"
+    }
+  }
+}
