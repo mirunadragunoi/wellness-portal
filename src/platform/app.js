@@ -10,7 +10,7 @@
  *  5. montează aplicația.
  */
 import { h } from 'vue'
-import { Icon } from '@iconify/vue'
+import { Icon, addCollection } from '@iconify/vue'
 import { useAuthStore } from '@/stores/auth'
 import { native } from '@/config/platform'
 import { installAppI18n } from './i18n'
@@ -25,12 +25,26 @@ const CONSENT_EXEMPT = new Set(['app-consent', 'dologin'])
  * Iconițele direcționale (săgeți, chevron-uri) trebuie oglindite în RTL. Iconify nu pune
  * numele iconiței în DOM, așa că înlocuim componenta globală `Icon` cu una care adaugă
  * clasa `icon--dir` (stilizată în app.css). Componentele care importă `Icon` local nu
- * sunt acoperite (vezi docs/notes/rtl.md în rvd-mobile-portals).
+ * sunt acoperite (4 fișiere, de verificat în RTL).
  */
 const DIRECTIONAL = /(?:^|:)(?:arrow|chevron|chevrons|caret|move)-(?:left|right)\b/
 function DirectionalIcon(props, { attrs }) {
   const dir = typeof attrs.icon === 'string' && DIRECTIONAL.test(attrs.icon)
   return h(Icon, dir ? { ...attrs, class: [attrs.class, 'icon--dir'] } : attrs)
+}
+
+/**
+ * Iconițele folosite de bundle, servite local din www/rvd-icons.json (generat de
+ * rvd-mobile-portals: pnpm icons:fetch). Înregistrate înainte de mount, ca Iconify
+ * să nu le mai ceară de la api.iconify.design → apar și fără rețea.
+ */
+async function registerLocalIcons() {
+  try {
+    const res = await fetch('/rvd-icons.json')
+    for (const collection of await res.json()) addCollection(collection)
+  } catch (e) {
+    console.error('[app] iconițe locale indisponibile, Iconify va folosi API-ul', e)
+  }
 }
 
 export async function bootstrapApp({ app, router, pinia }) {
@@ -43,6 +57,7 @@ export async function bootstrapApp({ app, router, pinia }) {
   rvd.mark('vue-bootstrap')
   document.documentElement.classList.add('is-app', `is-app--${rvd.platform.name}`)
   app.component('Icon', DirectionalIcon)
+  await registerLocalIcons()
 
   const auth = useAuthStore(pinia)
   let restored = false
