@@ -28,6 +28,14 @@ export async function bootstrapApp({ app, router, pinia }) {
       auth.accessCode = stored.accessCode
       auth.isLoggedIn = true
       console.info('[app] sesiune restaurată din', rvd.session.backend)
+      // app.use(router) a pornit deja navigarea inițială cu userul nelogat
+      // (→ /login). O reluăm acum, cu sesiunea restaurată (guard-urile o trimit pe home).
+      await router.isReady()
+      const cur = router.currentRoute.value
+      if (cur.name === 'login') {
+        const target = typeof cur.query.redirect === 'string' ? cur.query.redirect : { name: 'home' }
+        await router.replace(target)
+      }
     } else if (!stored && auth.isLoggedIn && auth.accessCode) {
       // Migrare: sesiune veche doar în localStorage → o copiem în storage-ul securizat.
       await rvd.session.save({ accessCode: auth.accessCode, country: '', savedAt: new Date().toISOString() })
