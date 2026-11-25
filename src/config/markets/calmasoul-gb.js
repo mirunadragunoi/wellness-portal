@@ -19,12 +19,13 @@ export default {
     // Customer Care line (2026-11-18), national form; international +44 330 533 0410.
     '[UK PHONE NUMBER]': '0330 533 0410',
     '[SHORTCODE]': SHORTCODE,
-    '[DATE]': '',              // effective date of the legal texts (all three are v1.0)
-    '[ICO NUMBER]': 'ZC302053', // privacy policy footer (ICO registration, 2026-11-18)
-    // UK GDPR Article 27 representative (privacy policy §1)
-    '[NAME]': '',
-    '[UK POSTAL ADDRESS]': '',
-    '[EMAIL]': ''
+    // Effective date of the legal texts (terms, privacy, customer care, all v1.0), 2026-11-25.
+    '[DATE]': '1 December 2026',
+    '[ICO NUMBER]': 'ZC302053' // privacy policy footer (ICO registration, 2026-11-18)
+    // The UK GDPR Article 27 representative (privacy policy §1) is no longer a
+    // placeholder: since the 2026-11-25 policies the database text says "to be
+    // appointed" (RVDPlatform scripts/db/gb_calmasoul_privacy_representative_20261125.sql).
+    // Once appointed, its details are written into that text, not here.
   },
 
   // Brief §2.2 — exact wording, shown next to every subscribe button.
