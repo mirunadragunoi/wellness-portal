@@ -151,28 +151,30 @@ Pentru GET: ca query params. Pentru POST/PUT: în body.
 
 | Brand        | Domain principal      | Subdomenii  | Country | Limbi disponibile  | Default |
 |--------------|-----------------------|-------------|---------|---------------------|---------|
-| Harmonoria   | harmonoria.com        | `www`/apex  | GB      | en, ro              | en      |
+| Harmonoria   | harmonoria.com        | `www`/apex  | GB      | en                  | en      |
 | Harmonoria   | harmonoria.com        | `sk.`       | SK      | sk                  | sk      |
 | Harmonoria   | harmonoria.com        | `lv.`       | LV      | lv                  | lv      |
 | Harmonoria   | harmonoria.com        | `cz.`       | CZ      | cz                  | cz      |
-| Innerawake   | innerawake.com        | `www`/apex  | GB      | en, ro              | en      |
+| Innerawake   | innerawake.com        | `www`/apex  | GB      | en                  | en      |
 | Innerawake   | innerawake.com        | `ro.`       | RO      | ro                  | ro      |
-| Calmasoul    | calmasoul.com         | `gb.`, `www`/apex | GB | en (doar)       | en      |
+| Calmasoul    | calmasoul.com         | `gb.`, `www`/apex | GB | en              | en      |
 | Calmasoul    | calmasoul.com         | `cz.`       | CZ      | cz                  | cz      |
 | Calmasoul    | calmasoul.com         | `ro.`       | RO      | ro                  | ro      |
 | Calmasoul    | calmasoul.com         | `fr.`       | FR      | fr                  | fr      |
 | Calmasoul    | calmasoul.com         | `se.`       | SE      | se                  | se      |
 
+**GB e doar engleză pe TOATE brandurile** din 2026-11-17 (`d71978a`, decizia owner-ului): `COUNTRIES.GB.languages = ['en']` în `countries.js`. Toate țările au acum o singură limbă. Cookie-ul `ro` rămas la un vizitator GB e ignorat de `readSavedLocale()` (validat contra listei) → cade pe `en`. Fișierele `ro` rămân, le folosește piața RO.
+
 **Înregistrare externă per instanță** (`src/config/brands/*.js → registrationUrls`):
 - Unele instanțe au un URL extern de înregistrare (landing premium) în loc de fluxul intern `/signup`. **Cheie = cod țară** (rezolvat din subdomeniu), fiindcă fiecare landing premium e o instanță de țară dedicată: Harmonoria `SK` (`sk.`) → `premium.harmonoria.com/skharm/click/`, Harmonoria `LV` (`lv.`) → `premium.harmonoria.com/lvharm/mo/`, Harmonoria `CZ` (`cz.`) → `premium.harmonoria.com/czharm/click/` (**PLACEHOLDER** — confirmă URL-ul real; vezi `TODO(CZ)` în `wellness.js`), Innerawake `RO` (`ro.`) → `subscribe.innerawake.com/trezit/`, Calmasoul `CZ` (`cz.`) → `premium.calmasoul.com/czcalm/`, Calmasoul `RO` (`ro.`) → `premium.calmasoul.com/rocalm/click/`, Calmasoul `FR` (`fr.`) → `premium.calmasoul.com/frcalm/click/` (**PLACEHOLDER** — încă nu există landing FR real; vezi `TODO(FR)` în `wellness3.js`), Calmasoul `SE` (`se.`) → `premium.calmasoul.com/` (din `calmasoulSe.subscribeUrl` — pe SE comanda se face pe landing, cu MSISDN + PIN).
-- `RO` e o **țară** (subdomeniu `ro.`), distinctă de limba `ro` disponibilă sub GB. Calmasoul RO = piață românească dedicată cu landing premium; GB+ro = doar traducerea română a instanței GB (signup intern). Analog: `FR` (Calmasoul, `fr.`) e o piață dedicată; `LV` (Harmonoria, `lv.`) o piață dedicată cu limbă proprie.
+- `RO` e o **țară** (subdomeniu `ro.`), distinctă de limba `ro`. Calmasoul RO = piață românească dedicată cu landing premium. Analog: `FR` (Calmasoul, `fr.`) e o piață dedicată; `LV` (Harmonoria, `lv.`) o piață dedicată cu limbă proprie.
 - Helper: `getRegistrationUrl()` în `brand.js` — întoarce URL-ul pentru brand + country activ (`getCountryKey()`) sau `null`.
 - Ruta `/signup` are `beforeEnter` care, dacă există URL extern, face `window.location.href = url`. Astfel TOATE CTA-urile care duc la `/signup` (navbar, hero, final CTA, preview, link signup din login) redirecționează automat extern.
 - `quiz-float` din LandingView (wellness/wellness3) duce la `/onboarding`, deci e tratat separat: `<a href>` extern când există URL, altfel `RouterLink` intern.
 - GB: fără URL extern → `/signup` intern. Instanță nouă = țară în `countries[]` + subdomeniu în `countries.js` + o linie (cheie = cod țară) în `registrationUrls`.
 
 **Selectorul de limbă** (`components/layout/LanguageSelector.vue`):
-- Afișat în navbar (Auth + Public) **doar dacă country are 2+ limbi** (deci doar pe GB momentan).
+- Afișat în navbar (Auth + Public) **doar dacă country are 2+ limbi**. Momentan **nicio țară** nu are 2+ limbi (GB a rămas doar `en`), deci selectorul nu apare nicăieri; codul rămâne pentru o piață viitoare bilingvă.
 - La schimbare: persist în **cookie** (`{brand-storagePrefix}-locale-{country}`, ex: `harmonoria-locale-GB`), `SameSite=Lax`, max-age 1 an.
 - După select, refresh `productsStore` pentru ca traducerile catalogului să vină de la backend cu noua limbă.
 
@@ -210,12 +212,12 @@ Override-ul prinde doar dacă country e în allow-list-ul brand-ului. Altfel cad
 
 ## Calmasoul GB (gb.calmasoul.com, DMB / Ofcom) — piață reglementată
 
-- **Un singur loc de configurare:** `src/config/markets/calmasoul-gb.js` — placeholder-ele textelor legale (`[SHORTCODE]`, `[UK PHONE NUMBER]`, `[DATE]`, `[ICO NUMBER]`, reprezentantul UK GDPR), formularea exactă a prețului, footer-ul, URL-ul paginii de plată DMB (`pay-gb.calmasoul.com`), formatul de dată `DD/MM/YYYY`, `lang="en-GB"`. O valoare goală lasă placeholder-ul vizibil, deliberat.
+- **Un singur loc de configurare:** `src/config/markets/calmasoul-gb.js` — placeholder-ele textelor legale, toate completate: `[SHORTCODE]` = `65065`, `[UK PHONE NUMBER]` = `0330 533 0410` (Customer Care, 2026-11-18), `[DATE]` = `1 December 2026` (data de intrare în vigoare a terms/privacy/customer care, 2026-11-25), `[ICO NUMBER]` = `ZC302053`. Reprezentantul UK GDPR (Art. 27) **nu mai e placeholder**: textul din bază spune „to be appointed”, iar când va fi numit se scrie acolo, nu în config. Tot aici: formularea exactă a prețului, footer-ul, URL-ul paginii de plată DMB (`pay-gb.calmasoul.com`), formatul de dată `DD/MM/YYYY`, `lang="en-GB"`. O valoare goală lasă placeholder-ul vizibil, deliberat.
 - `src/config/market.js` → `getMarket()` (null peste tot în afară de wellness3 × {GB, SE}) și `fillPlaceholders()`. Textele legale vin din backend cu placeholder-ele **literal** (copiate exact din documentele validate de compliance) și se completează în `LegalPageView.toHtml`.
 - Link-urile din footer-ul de piață vin din `footerLinks` (listă de chei, mapate la rute în `AppFooter.vue`): GB arată doar cele 4 pagini reglementate (fără unsubscribe — oprirea e prin SMS).
 - Pagina nouă **`/customer-care`** (`legalKey: customer_care`, `GET /wellness/legals/customer_care`).
 - Textele landing-ului pe GB: overlay `src/brands/wellness3/i18n/markets/gb.en.json` (fără promisiuni de rezultat, CTA „Subscribe”, engleză britanică), încărcat ultimul în `i18n/index.js` (`MARKET_LOCALES`). Pe GB sunt ascunse metricile, testimonialele și „Joined by 12,000+”; prețul (`MarketPriceNotice.vue`, importat **relativ**) stă sub fiecare buton de abonare.
-- Calmasoul GB e **doar engleză** (`countryLanguages: { GB: ['en'] }` în `wellness3.js`); celelalte branduri păstrează en + ro pe GB.
+- Calmasoul GB e **doar engleză**, ca toate brandurile pe GB (vezi matricea de mai sus). `countryLanguages: { GB: ['en'] }` din `wellness3.js` a rămas, dar acum e redundant.
 - ⚠ `www.calmasoul.com` e tot GB: același footer, aceleași pagini legale, aceeași plată.
 - **Shortcode-ul STOP e 65065** (DMB, 2026-11-10), scris o singură dată: constanta `SHORTCODE` din `calmasoul-gb.js`, citită prin `[SHORTCODE]` de preț, footer și paginile legale.
 - **`merchantref` spre DMB = traveler id-ul `dtrv`** (`src/config/merchantRef.js`, brief §2.8), calculat la boot (`main.js`) **exact ca pe landing-uri** (`rvd-landings`, `landingGlobalMixin`): `?trv=` sau UUID, suprascris de `gclid` / `WBRAID…` / `GBRAID…` (tăiat la prima virgulă). Ținut în `sessionStorage`; redirect-ul din `/signup` îl adaugă la `pay-gb` ca `?merchantref=…`. Pe landing-uri aceeași valoare ajunge în `billing.subscription.affiliate_click_id`, deci notificarea DMB îl poate pune acolo și conversiile Google merg pe pipeline-ul existent. Fără apel la backend. Numele parametrului și lungimea maximă (ne trebuie ~150) nu sunt confirmate de DMB — numele stă în `merchantRef.param`. fbclid nu e tratat (nici pe landing-uri).
@@ -226,16 +228,19 @@ Override-ul prinde doar dacă country e în allow-list-ul brand-ului. Altfel cad
 
 Implementat 2026-11-16 după `docs/BRIEF_SE_CALMASOUL.md` (scris din backendul real). Abonament **lunar** în SEK, facturat pe factura de telefon, **comandat pe landing cu MSISDN + PIN**, nu în portal. Portalul servește conținutul abonaților + paginile legale; SMS-ul de chitanță trimite la `se.calmasoul.com/dologin/<access_code>` după fiecare debitare.
 
-- **Un singur loc de configurare:** `src/config/markets/calmasoul-se.js` — prețul, shortcode-ul și comanda de oprire ca **constante** (`PRICE` / `SHORTCODE` / `STOP_COMMAND`), din care se compun notița de preț și footer-ul; placeholder-ele `[DATUM]` + `[SE TELEFONNUMMER]`; `dateFormat: 'YYYY-MM-DD'`; `htmlLang: 'sv-SE'`.
+- **Un singur loc de configurare:** `src/config/markets/calmasoul-se.js` — prețul, shortcode-ul, comanda de oprire și telefonul de suport ca **constante** (`PRICE` = `199 kr` / `SHORTCODE` = `72300` / `STOP_COMMAND` = `STOPP CALMA` / `SUPPORT_PHONE` = `070-192 09 15`, internațional `46701920915`), din care se compun notița de preț, footer-ul și placeholder-ele; `dateFormat: 'YYYY-MM-DD'`; `htmlLang: 'sv-SE'`.
+- **Notița de sub butoanele de abonare e DOAR informativă** (decizia owner-ului, 2026-11-17): `Full tillgång till allt innehåll för 199 kr i månaden, moms ingår.` Fără facturare pe telefon și fără `STOPP CALMA`, care rămân în footer și în paginile legale. Nu o readuce la formularea juridică din brief.
+- **Footer-ul SE** are exact trei linii: `DNA Mobile Content Ltd, 168 Triq San Kristofru, Valletta VLT 1467, Malta. Kundtjänst: 070-192 09 15 (vardagar 9–16), secs@cc-sms.com` (formulare cerută pentru Suedia), organisationsnummer/VAT și linia preț + `STOPP CALMA till 72300` (owner-ul a ales s-o păstreze). Link-uri (`footerLinks`): about, faq, terms (eticheta „Villkor”), privacy, cookies, **contact** (cerut), customer_care, unsubscribe.
+- **Terminologie:** „**prenumeration**”, nu „abonnemang”, oriunde e vorba de serviciu (gen comun: „din / ingen prenumeration”). Textele legale din bază le corectează backend-ul.
 - **Cele 4 deosebiri față de GB:** fără pagină de plată (`paymentUrl: null`, CTA-urile duc la `subscribeUrl` = `premium.calmasoul.com`), fără `merchantRef` (mecanism DMB, Viatel nu-l are — atribuirea se face pe landing), oprirea e **`STOPP CALMA` la 72300** (shortcode partajat: fără cuvântul-cheie SMS-ul ajunge la alt serviciu), ciclu **lunar** în SEK.
 - Suedia **nu cere** notițele Ofcom de eligibilitate/wellbeing pe portal → cheile lipsesc deliberat din config, iar `MarketPriceNotice.vue` le randează doar dacă există.
 - Footer-ul SE (`footerLinks`) include și `unsubscribe`: formularul din portal **funcționează pe SE** (`service_unsubman` e configurat), iar `phoneCountries` din `LegalPageView.vue` are `SE +46 /^7\d{8}$/`.
-- ⚠ **`[DATUM]` și `[SE TELEFONNUMMER]` sunt literale în baza de date, de 12 ori fiecare** — se completează la randare din config. Valoare goală = marcaj vizibil, deliberat: un marcaj se vede, un număr inventat nu. **Ambele sunt încă goale** (așteaptă prețul final și telefonul de suport).
+- ⚠ **`[DATUM]` și `[SE TELEFONNUMMER]` sunt literale în baza de date, de 12 ori fiecare** — se completează la randare din config. Valoare goală = marcaj vizibil, deliberat: un marcaj se vede, un număr inventat nu. `[SE TELEFONNUMMER]` e completat (`SUPPORT_PHONE`); **`[DATUM]` e încă gol** (așteaptă data de intrare în vigoare a textelor legale).
 - ⚠ **`[SHORTCODE]` nu există pe SE** (doar pe GB) — pe SE shortcode-ul e deja literal în textele din bază.
-- ⚠ **Prețul `199 kr` e propunere**, neconfirmată de Viatel (în bază e deocamdată 49). La fel și textele suedeze propuse în brief (notița de preț, footer-ul) — intră în aceeași revizuire ca textele legale.
+- **Prețul `199 kr` e final** (2026-11-17) și corespunde bazei de date (textele de acolo au fost aduse de la 49 la 199). Portalul, landing-ul și SMS-urile trebuie să spună același preț.
 - ⚠ **`<html lang>`:** `htmlLang()` din `i18n/index.js` consultă acum piața pentru **orice** locale, nu doar `en` — altfel SE s-ar declara `lang="se"`, care e **sami de nord**, nu suedeză. GB rămâne pe `en-GB`.
 - ⚠ **Până când scriptul SQL cu conținutul suedez rulează pe producție**, rutele legale dau `2104` și `/wellness/about` dă `404 ERR_ABOUT_NOT_FOUND`. Nu e bug de frontend și **nu există fallback pe engleză** (join strict pe țară).
-- În afara proiectului: landing-ul (alt pipeline), prețul final, telefonul de suport, grila de payout și credențialele Viatel.
+- În afara proiectului: landing-ul (alt pipeline), grila de payout și credențialele Viatel.
 
 ## Navigare & auth public
 
@@ -255,8 +260,8 @@ Implementat 2026-11-16 după `docs/BRIEF_SE_CALMASOUL.md` (scris din backendul r
 **Footer — `unsubscribe` per brand.** `AppFooter` la **Harmonoria (wellness)** și **Calmasoul (wellness3)** ascunde link-ul pe RO (`isRO = getCountryKey() === 'RO'` → `v-if="!isRO"`; dezabonarea e gestionată pe landing-ul premium). **Innerawake (wellness2) îl afișează MEREU** (inclusiv RO) — e flux DCB Orange RO cu **abonament recurent** (ca Workinfit), deci unsubscribe trebuie accesibil în portal. Ruta `/unsubscription` rămâne oricum accesibilă direct prin URL pe toate brandurile.
 
 **Formular de dezabonare (`/unsubscription`)** — în `src/legal/LegalPageView.vue`, sub conținutul de la backend:
-- **Endpoint:** `api.unsubscribePhoneNumber({ country, language, phoneNumber, recaptchaToken })` → `GET /store/UnsubscribePhoneNumber` (cu `service` = `portal_name`). NU e sub `/wellness/`.
-- **reCAPTCHA v2** obligatoriu înainte de submit. Site key din `VITE_RECAPTCHA_SITE_KEY` (are fallback hardcodat în fișier). Widget-ul se re-randează la schimbarea temei; token-ul se resetează după fiecare submit și pe `expired-callback`.
+- **Endpoint:** `api.unsubscribePhoneNumber({ country, language, phoneNumber, recaptchaToken })` → `GET /store/UnsubscribePhoneNumber` (cu `service` = `portal_name`). Verificat în RVDPlatform (`store_webapi.py:943-976`): `/store/`, `/wellness/` și `/football/UnsubscribePhoneNumber` sunt **aceeași funcție**, diferă doar forma răspunsului. Rămânem pe `/store/` (envelope `{treatment, error_code, error_description}`, HTTP 200/500), pe care handler-ul îl tratează deja. Backend-ul normalizează numărul (acceptă `7…`, `07…`, `46…`, `+46…`); `language` și `portal_name` sunt acceptate, dar ignorate.
+- **reCAPTCHA v2** blochează butonul de submit în UI. ⚠ **Backend-ul NU verifică `recaptcha_token`** (nicio referință în RVDPlatform): singura protecție reală sunt limitele pe IP (`2027`, `2053`). Pentru protecție adevărată, verificarea trebuie adăugată pe backend. Site key din `VITE_RECAPTCHA_SITE_KEY` (are fallback hardcodat în fișier). Widget-ul se re-randează la schimbarea temei; token-ul se resetează după fiecare submit și pe `expired-callback`.
 - **Țara formularului** = `locale === 'ro'` → `RO`, altfel `getCountryKey()`. Se poate schimba în runtime (selector limbă) → `watch` resetează inputul ca să nu rămână cifre de la țara precedentă.
 - **Validare telefon** (`phoneCountries`, doar cifre, tăiat la `length`): GB `/^7\d{9}$/`, RO `/^7\d{8}$/`, CZ `/^[67]\d{8}$/` (mobilele cehe încep cu **6 SAU 7** — fix în 9887e22), SK `/^9\d{8}$/`, SE `/^7\d{8}$/` (mobilele suedeze = `07x` fără zeroul de trunchi). Validarea e doar UX-gating pentru buton; verificarea autoritativă o face backend-ul (`error_code` 2031).
 - **Error codes → mesaje localizate** (`legal.unsubscribe_form.*` în toate locale-urile `{en,ro,cz,sk,lv,fr,se}.json`). `request()` din `api.js` pune `error_code` din body pe `err.errorCode`, deci handler-ul nu vede „HTTP 500":
@@ -302,7 +307,7 @@ Comportament cerut explicit de user: audio-ul curent NU se oprește la navigare,
 - Articole educative (cu PDF de la API)
 - Persistență date (localStorage via Pinia)
 - Multi-country routing (subdomain → country, `?country=` dev override) — GB, SK, RO, CZ, LV, FR, SE
-- Multi-language i18n (en, ro, cz, sk, lv, fr, se) cu selector în navbar, persist în cookie
+- Multi-language i18n (en, ro, cz, sk, lv, fr, se), o limbă per țară; selector în navbar + persist în cookie, activ doar pe țări cu 2+ limbi (momentan niciuna)
 - User-action logging (602 launch / 603 page_view / 604 consumption) → `store.portal_event_log` via `api.logEvent` (fire-and-forget; necesită endpoint backend `POST /wellness/logEvent`)
 - Formular de dezabonare cu reCAPTCHA v2, validare telefon per țară (GB/RO/CZ/SK/SE) și mesaje localizate pe error-code-urile backend (2057/2048/2031/2027/2053)
 
