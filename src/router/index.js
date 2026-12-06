@@ -97,6 +97,35 @@ const routes = [
           name: 'app-consent',
           component: () => import('@/platform/views/AppConsentView.vue'),
           meta: { public: true }
+        },
+        // API mobil (mobile-v1): actualizare obligatorie (426) și mentenanță (503).
+        {
+          path: '/update',
+          name: 'app-update',
+          component: () => import('@/platform/views/AppUpdateView.vue'),
+          meta: { public: true, appStatus: true }
+        },
+        {
+          path: '/maintenance',
+          name: 'app-maintenance',
+          component: () => import('@/platform/views/AppUpdateView.vue'),
+          meta: { public: true, appStatus: true }
+        },
+        // Ștergerea contului (D5, D14): doar pe mobile-v1 (POST /mobile/v1/me/delete).
+        {
+          path: '/account/delete',
+          name: 'app-delete-account',
+          component: () => import('@/platform/views/AppDeleteAccountView.vue'),
+          meta: { requiresAuth: true },
+          beforeEnter: () => (window.RvdMobile?.account ? true : { name: 'profile' })
+        },
+        // Codul de acces (D11), pregătit pentru accesul cumpărat în store: doar cu features.storePurchase.
+        {
+          path: '/account/code',
+          name: 'app-access-code',
+          component: () => import('@/platform/views/AppAccessCodeView.vue'),
+          meta: { requiresAuth: true },
+          beforeEnter: () => (window.RvdMobile?.features?.storePurchase ? true : { name: 'profile' })
         }
       ]
     : []),
