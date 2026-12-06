@@ -76,6 +76,13 @@
       "copy": "[EN] Copy code",
       "copied": "[EN] Copied",
       "note": "[EN] Keep the code private: anyone who has it can use your access."
+    },
+    "offline": {
+      "title": "Du är offline",
+      "text": "Kontrollera din internetanslutning och försök igen.",
+      "error_title": "Det gick inte att läsa in innehållet",
+      "error_text": "Något gick fel hos oss. Försök igen om en stund.",
+      "retry": "Försök igen"
     }
   }
 }

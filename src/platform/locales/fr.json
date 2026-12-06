@@ -76,6 +76,13 @@
       "copy": "[EN] Copy code",
       "copied": "[EN] Copied",
       "note": "[EN] Keep the code private: anyone who has it can use your access."
+    },
+    "offline": {
+      "title": "Vous êtes hors ligne",
+      "text": "Vérifiez votre connexion Internet et réessayez.",
+      "error_title": "Impossible de charger le contenu",
+      "error_text": "Un problème est survenu de notre côté. Veuillez réessayer dans un instant.",
+      "retry": "Réessayer"
     }
   }
 }

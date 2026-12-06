@@ -76,6 +76,13 @@
       "copy": "Copiază codul",
       "copied": "Copiat",
       "note": "Nu da codul altcuiva: oricine îl are îți poate folosi accesul."
+    },
+    "offline": {
+      "title": "Nu ești conectat la internet",
+      "text": "Verifică conexiunea la internet și încearcă din nou.",
+      "error_title": "Nu am putut încărca conținutul",
+      "error_text": "A apărut o problemă la noi. Încearcă din nou peste câteva momente.",
+      "retry": "Încearcă din nou"
     }
   }
 }

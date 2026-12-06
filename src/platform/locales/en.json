@@ -76,6 +76,13 @@
       "copy": "Copy code",
       "copied": "Copied",
       "note": "Keep the code private: anyone who has it can use your access."
+    },
+    "offline": {
+      "title": "You're offline",
+      "text": "Check your internet connection and try again.",
+      "error_title": "We couldn't load the content",
+      "error_text": "Something went wrong on our side. Please try again in a moment.",
+      "retry": "Try again"
     }
   }
 }

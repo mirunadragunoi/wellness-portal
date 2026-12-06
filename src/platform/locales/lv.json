@@ -76,6 +76,13 @@
       "copy": "[EN] Copy code",
       "copied": "[EN] Copied",
       "note": "[EN] Keep the code private: anyone who has it can use your access."
+    },
+    "offline": {
+      "title": "Jūs esat bezsaistē",
+      "text": "Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.",
+      "error_title": "Neizdevās ielādēt saturu",
+      "error_text": "Mūsu pusē radās kļūda. Lūdzu, pēc brīža mēģiniet vēlreiz.",
+      "retry": "Mēģināt vēlreiz"
     }
   }
 }

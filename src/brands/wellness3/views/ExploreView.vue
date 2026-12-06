@@ -19,7 +19,15 @@
             @favorite="progressStore.toggleFavorite($event)"
           />
         </div>
-        <div v-else class="explore-view__empty">
+        <!-- App: conținutul nu s-a putut încărca (fără rețea / eroare) → mesaj + reîncercare; pe web e null -->
+        <component
+          :is="AppLoadError"
+          v-else-if="AppLoadError && !productsStore.loaded"
+          key="app-load-error"
+          :loading="productsStore.loading"
+          :reload="() => productsStore.fetchProducts()"
+        />
+        <div v-else key="empty" class="explore-view__empty">
           <Icon icon="lucide:search" class="app-icon app-icon--2xl app-icon--muted" />
           <p>{{ t('explore.no_results') }}</p>
         </div>
@@ -29,7 +37,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { usePlayerStore }   from '@/stores/player'
@@ -39,6 +47,10 @@ import ExploreSearch        from '@/components/explore/ExploreSearch.vue'
 import ExploreFilterPanel   from '@/components/explore/ExploreFilterPanel.vue'
 import ExploreSessionCard   from '@/components/explore/ExploreSessionCard.vue'
 import { inferExploreAudioType, routeForProduct } from '@/utils/productKinds'
+import { IS_APP } from '@/config/platform'
+
+// App: starea „fără conexiune”, într-un chunk separat care nu ajunge în build-ul web.
+const AppLoadError = IS_APP ? defineAsyncComponent(() => import('@/platform/components/AppLoadError.vue')) : null
 
 const { t }          = useI18n()
 const router         = useRouter()

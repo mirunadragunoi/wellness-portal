@@ -76,6 +76,13 @@
       "copy": "[EN] Copy code",
       "copied": "[EN] Copied",
       "note": "[EN] Keep the code private: anyone who has it can use your access."
+    },
+    "offline": {
+      "title": "Nie ste pripojení na internet",
+      "text": "Skontrolujte pripojenie na internet a skúste to znova.",
+      "error_title": "Obsah sa nepodarilo načítať",
+      "error_text": "Na našej strane sa vyskytla chyba. Skúste to, prosím, o chvíľu znova.",
+      "retry": "Skúsiť znova"
     }
   }
 }
