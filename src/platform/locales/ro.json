@@ -23,6 +23,59 @@
       "new_code": "Introdu un cod nou",
       "retry": "Încearcă din nou",
       "contact": "Contactează-ne"
+    },
+    "errors": {
+      "rate_limited": "Prea multe încercări. Încearcă din nou peste {minutes} minute.",
+      "network": "Nu există conexiune cu serverul. Verifică internetul și încearcă din nou.",
+      "maintenance": "Serviciul e în mentenanță. Încearcă din nou mai târziu.",
+      "unknown": "A apărut o eroare. Încearcă din nou.",
+      "session_revoked": "Ai fost deconectat. Se întâmplă când codul de acces e folosit pe mai mult de 5 dispozitive sau când sesiunea nu mai e validă. Introdu codul ca să te conectezi din nou.",
+      "account_deleted": "Contul tău a fost șters."
+    },
+    "update": {
+      "title": "Actualizare obligatorie",
+      "text": "Această versiune {brand} nu mai e suportată. Instalează ultima versiune ca să continui.",
+      "button": "Actualizează"
+    },
+    "maintenance": {
+      "title": "Mentenanță",
+      "text": "Îmbunătățim serviciul. Încearcă din nou peste câteva minute."
+    },
+    "delete": {
+      "title": "Șterge contul",
+      "intro": "Îți poți șterge oricând contul din aplicația {brand}.",
+      "what_deleted": "Ștergem profilul și datele din aplicație: numele, obiectivele, stările înregistrate, favoritele, sesiunile de pe dispozitive și setările de notificări.",
+      "what_kept": "Păstrăm, fără profil, evidența a ce s-a folosit și când, necesară pentru facturare și pentru disputele de rambursare.",
+      "window": "Poți anula ștergerea timp de 24 de ore. Ștergerea se finalizează în cel mult 7 zile.",
+      "sub_none": "Ștergerea contului nu oprește niciun abonament.",
+      "sub_dcb": "Important: ștergerea contului NU oprește abonamentul. Ca să te dezabonezi, urmează instrucțiunile pentru țara ta.",
+      "sub_dcb_link": "Cum te dezabonezi",
+      "sub_store": "Important: ștergerea contului NU anulează abonamentul din {store}. Îl poți anula din setările {store}.",
+      "sub_store_link": "Gestionează abonamentul în {store}",
+      "reason_label": "De ce pleci? (opțional)",
+      "reason_none": "Prefer să nu spun",
+      "reasons": {
+        "not_using": "Nu folosesc aplicația",
+        "too_expensive": "E prea scump",
+        "privacy": "Confidențialitate",
+        "technical_issues": "Probleme tehnice",
+        "content": "Conținutul",
+        "other": "Altceva"
+      },
+      "confirm": "Înțeleg că mi se va șterge contul și că asta nu oprește abonamentul.",
+      "button": "Șterge-mi contul",
+      "pending": "Ștergerea contului e programată și se finalizează până la {date}.",
+      "cancel_until": "Poți anula ștergerea până la {date}.",
+      "not_cancelable": "Ștergerea nu mai poate fi anulată.",
+      "cancel": "Anulează ștergerea",
+      "back": "Înapoi la profil"
+    },
+    "code": {
+      "title": "Codul tău de acces",
+      "text": "Folosește acest cod ca să intri în {brand} pe alt dispozitiv sau pe site ({site}).",
+      "copy": "Copiază codul",
+      "copied": "Copiat",
+      "note": "Nu da codul altcuiva: oricine îl are îți poate folosi accesul."
     }
   }
 }

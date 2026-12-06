@@ -23,6 +23,59 @@
       "new_code": "Enter a new access code",
       "retry": "Try again",
       "contact": "Contact us"
+    },
+    "errors": {
+      "rate_limited": "Too many attempts. Please try again in {minutes} minutes.",
+      "network": "No connection to the server. Check your internet connection and try again.",
+      "maintenance": "The service is under maintenance. Please try again later.",
+      "unknown": "Something went wrong. Please try again.",
+      "session_revoked": "You have been signed out. This happens when your access code is used on more than 5 devices, or when the session is no longer valid. Enter your code to sign in again.",
+      "account_deleted": "Your account has been deleted."
+    },
+    "update": {
+      "title": "Update required",
+      "text": "This version of {brand} is no longer supported. Please install the latest version to continue.",
+      "button": "Update"
+    },
+    "maintenance": {
+      "title": "Under maintenance",
+      "text": "We are improving the service. Please try again in a few minutes."
+    },
+    "delete": {
+      "title": "Delete account",
+      "intro": "You can delete your {brand} app account at any time.",
+      "what_deleted": "We delete your profile and app data: name, goals, mood entries, favourites, sessions on your devices and notification settings.",
+      "what_kept": "We keep, without your profile, the record of what was used and when, as required for billing and refund disputes.",
+      "window": "You can cancel the deletion for 24 hours. The deletion is completed within 7 days.",
+      "sub_none": "Deleting your account does not stop any subscription.",
+      "sub_dcb": "Important: deleting your account does NOT stop your subscription. To unsubscribe, follow the instructions for your country.",
+      "sub_dcb_link": "How to unsubscribe",
+      "sub_store": "Important: deleting your account does NOT cancel your {store} subscription. You can cancel it in your {store} settings.",
+      "sub_store_link": "Manage subscription in {store}",
+      "reason_label": "Why are you leaving? (optional)",
+      "reason_none": "I prefer not to say",
+      "reasons": {
+        "not_using": "I don't use the app",
+        "too_expensive": "Too expensive",
+        "privacy": "Privacy",
+        "technical_issues": "Technical issues",
+        "content": "Content",
+        "other": "Other"
+      },
+      "confirm": "I understand that my account will be deleted and that this does not stop my subscription.",
+      "button": "Delete my account",
+      "pending": "Your account deletion is scheduled. It will be completed by {date}.",
+      "cancel_until": "You can cancel the deletion until {date}.",
+      "not_cancelable": "The deletion can no longer be canceled.",
+      "cancel": "Cancel the deletion",
+      "back": "Back to profile"
+    },
+    "code": {
+      "title": "Your access code",
+      "text": "Use this code to sign in to {brand} on another device or on the website ({site}).",
+      "copy": "Copy code",
+      "copied": "Copied",
+      "note": "Keep the code private: anyone who has it can use your access."
     }
   }
 }
