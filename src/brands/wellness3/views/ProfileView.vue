@@ -117,15 +117,8 @@
               </div>
             </div>
 
-            <!-- App: codul de acces (D11, doar cu storePurchase) și ștergerea contului (mobile-v1) -->
-            <div v-if="IS_APP && (appAccount || appStorePurchase)" class="settings-list">
-              <RouterLink v-if="appStorePurchase" :to="{ name: 'app-access-code' }" class="setting-row setting-row--link">
-                <span class="setting-row__label">{{ t('app.code.title') }}</span>
-              </RouterLink>
-              <RouterLink v-if="appAccount" :to="{ name: 'app-delete-account' }" class="setting-row setting-row--link">
-                <span class="setting-row__label">{{ t('app.delete.title') }}</span>
-              </RouterLink>
-            </div>
+            <!-- App: codul de acces (D11) și ștergerea contului (mobile-v1); pe web componenta e null -->
+            <component :is="AppAccountLinks" v-if="AppAccountLinks" />
 
             <!-- Logout -->
             <button class="logout-btn" @click="confirmLogout">
@@ -148,7 +141,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useUserStore }     from '@/stores/user'
@@ -159,15 +152,14 @@ import BaseModal from '@/components/base/BaseModal.vue'
 import { AVATAR_ICONS, ONBOARDING_OBJECTIVE_ICONS, sessionTypeIcon } from '@/constants/appIcons'
 import { routeForProduct } from '@/utils/productKinds'
 import { formatLocalizedDate, translateTaxonomyLabel } from '@/utils/i18nLabels'
-import { IS_APP, native } from '@/config/platform'
+import { IS_APP } from '@/config/platform'
 
 const avatarKeys = Object.keys(AVATAR_ICONS)
 
 const { t, locale }  = useI18n()
 const router         = useRouter()
-// App: intrările din setări (ștergerea contului doar pe mobile-v1; codul doar cu storePurchase).
-const appAccount = IS_APP && !!native()?.account
-const appStorePurchase = IS_APP && !!native()?.features?.storePurchase
+// App: intrările din setări, într-un chunk separat care nu ajunge în build-ul web.
+const AppAccountLinks = IS_APP ? defineAsyncComponent(() => import('@/platform/components/AppAccountLinks.vue')) : null
 const userStore      = useUserStore()
 const authStore      = useAuthStore()
 const progressStore  = useProgressStore()
@@ -316,7 +308,6 @@ function openFavorite(s) {
 }
 .setting-row:last-child { border-bottom: none; }
 .setting-row__label { font-size: 15px; color: var(--text-primary); font-weight: 500; }
-.setting-row--link { text-decoration: none; }
 .setting-row__val   { font-size: 14px; color: var(--text-muted); }
 
 /* Logout */
