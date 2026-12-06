@@ -9,7 +9,7 @@
  *
  * Raportul de chei lipsă / netraduse: `pnpm i18n:report` în rvd-mobile-portals.
  */
-import { i18n, setLocale, applyMarketOverlay } from '@/i18n'
+import { i18n, setLocale, applyMarketOverlay, availableLocales, LOCALE_LABELS } from '@/i18n'
 import { getBrandKey } from '@/config/brand'
 import baseAr from '@/i18n/locales/ar.json'
 
@@ -74,4 +74,16 @@ export async function installAppI18n(rvd) {
   }
   rvd.context.onChange(sync)
   sync({ country: rvd.context.country, language: rvd.context.language })
+
+  // Limbile afișate = app.brand.json ∩ /config (RvdMobile.languages, ADR 0005). Lista efectivă e
+  // aceeași referință ca `supportedLanguages` din i18n; aici ținem la zi și lista selectorului de
+  // limbă (`availableLocales`, calculată o dată la încărcarea modulului). Limba curentă se
+  // reevaluează prin contextul de mai sus (`sync`).
+  const syncSelector = list => {
+    availableLocales.splice(0, availableLocales.length, ...list.map(code => ({ code, label: LOCALE_LABELS[code] || code.toUpperCase() })))
+  }
+  if (rvd.languages) {
+    syncSelector(rvd.languages.current)
+    rvd.languages.onChange(syncSelector)
+  }
 }
