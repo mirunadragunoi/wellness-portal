@@ -31,6 +31,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
 import AppNavbarPublic from '@/components/layout/AppNavbarPublic.vue'
 import { IS_APP } from '@/config/platform'
+import { appLoginOutcome, appLoggedOutMessage } from '@/platform/loginErrors'
 
 const { t }    = useI18n()
 const route    = useRoute()
@@ -39,7 +40,12 @@ const auth     = useAuthStore()
 const user     = useUserStore()
 const code     = ref('')
 // A failed /dologin/:code deep-link redirects here with ?error=invalid_code.
-const error    = ref(route.query.error ? t('auth.invalid_code') : '')
+const error    = ref(
+  IS_APP && route.query.reason ? appLoggedOutMessage(route.query.reason, t)
+    : IS_APP && route.query.error === 'rate_limited' ? t('app.errors.rate_limited', { minutes: route.query.minutes || 15 })
+    : IS_APP && route.query.error === 'network' ? t('app.errors.network')
+    : route.query.error ? t('auth.invalid_code') : ''
+)
 const loading  = ref(false)
 
 async function submit() {
@@ -52,8 +58,15 @@ async function submit() {
     } else {
       router.push(user.onboardingCompleted ? { name: 'home' } : { name: 'onboarding' })
     }
-  } catch {
-    error.value = t('auth.invalid_code')
+  } catch (e) {
+    if (IS_APP) {
+      // App: erorile API-ului mobil (D3, D4, §9): cod greșit, acces expirat, prea multe încercări…
+      const outcome = appLoginOutcome(e, t)
+      if (outcome.route) return router.replace(outcome.route)
+      error.value = outcome.message
+    } else {
+      error.value = t('auth.invalid_code')
+    }
   } finally { loading.value = false }
 }
 </script>

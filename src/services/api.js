@@ -52,23 +52,34 @@ async function request(method, path, { params = {}, body = null } = {}) {
   const filteredParams = Object.fromEntries(
     Object.entries(params).filter(([, v]) => v !== null && v !== undefined)
   )
-  if (Object.keys(filteredParams).length) {
-    url += '?' + new URLSearchParams(filteredParams)
-  }
 
-  const options = { method, headers }
-  if (body !== null) {
-    options.headers['Content-Type'] = 'application/json'
-    options.body = JSON.stringify(body)
-  }
+  let res, data
+  // App, api.mode = mobile-v1: transportul nativ din RvdMobile (host-ul /mobile/v1, headere
+  // X-RVD-*, fără mixed content). În legacy `transport` e null și rămâne fetch-ul de mai jos.
+  const transport = IS_APP ? native()?.api?.transport : null
+  if (transport) {
+    const r = await transport({ method, path, params: filteredParams, body, headers })
+    res = { ok: r.status >= 200 && r.status < 300, status: r.status }
+    data = r.data
+    if (typeof data === 'string' || data === undefined) throw new Error('Invalid JSON response from server')
+  } else {
+    if (Object.keys(filteredParams).length) {
+      url += '?' + new URLSearchParams(filteredParams)
+    }
 
-  const res = await fetch(url, options)
+    const options = { method, headers }
+    if (body !== null) {
+      options.headers['Content-Type'] = 'application/json'
+      options.body = JSON.stringify(body)
+    }
 
-  let data
-  try {
-    data = await res.json()
-  } catch {
-    throw new Error('Invalid JSON response from server')
+    res = await fetch(url, options)
+
+    try {
+      data = await res.json()
+    } catch {
+      throw new Error('Invalid JSON response from server')
+    }
   }
 
   if (!res.ok) {

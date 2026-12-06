@@ -25,6 +25,17 @@ export const useAuthStore = defineStore('auth', {
   actions: {
     async login(accessCode) {
       const code = accessCode.toUpperCase().trim()
+      // App pe API-ul mobil (api.mode = mobile-v1): /mobile/v1/auth/login, tokenurile în
+      // Keystore / Keychain (RvdMobile). Erorile vin cu `kind` (invalid_code, access_expired…).
+      const rvd = IS_APP ? native() : null
+      if (rvd?.auth?.mode === 'mobile-v1') {
+        const r = await rvd.auth.login(code)
+        const stored = await rvd.session.load()
+        this.accessCode = stored?.accessCode || code
+        this.portal = rvd.config.portalName
+        this.isLoggedIn = true
+        return { portal: this.portal, country: r.market?.country, profile: r.user?.profile || null }
+      }
       const data = await api.login(code)
       this.accessCode = code
       this.portal = data.portal
@@ -39,7 +50,17 @@ export const useAuthStore = defineStore('auth', {
 
     logout() {
       this.$reset()
-      if (IS_APP) native()?.session.clear().catch(() => {})
+      if (IS_APP) {
+        const rvd = native()
+        // mobile-v1: POST /auth/logout + push/unregister; legacy: doar sesiunea locală.
+        if (rvd?.auth?.mode === 'mobile-v1') rvd.auth.logout().catch(() => {})
+        else rvd?.session.clear().catch(() => {})
+      }
+    },
+
+    /** App: sesiunea a fost închisă din afară (refresh respins, cont șters): doar starea locală. */
+    clearLocal() {
+      this.$reset()
     }
   },
 

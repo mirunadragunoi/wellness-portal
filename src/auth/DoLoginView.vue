@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
+import { IS_APP } from '@/config/platform'
 
 const { t }   = useI18n()
 const route   = useRoute()
@@ -35,7 +36,14 @@ onMounted(async () => {
     } else {
       router.replace(user.onboardingCompleted ? { name: 'home' } : { name: 'onboarding' })
     }
-  } catch {
+  } catch (e) {
+    // App (mobile-v1): acces expirat → ecranul dedicat; prea multe încercări / fără rețea → mesajul lor.
+    if (IS_APP && e?.kind === 'access_expired') return router.replace({ name: 'access-expired' })
+    if (IS_APP && e?.kind === 'upgrade_required') return router.replace({ name: 'app-update' })
+    if (IS_APP && (e?.kind === 'rate_limited' || e?.kind === 'network')) {
+      const minutes = Math.max(1, Math.ceil((e.retryAfterSeconds || 60) / 60))
+      return router.replace({ name: 'login', query: { error: e.kind, minutes } })
+    }
     router.replace({ name: 'login', query: { error: 'invalid_code' } })
   }
 })
