@@ -30,7 +30,12 @@
       "maintenance": "Serviciul e în mentenanță. Încearcă din nou mai târziu.",
       "unknown": "A apărut o eroare. Încearcă din nou.",
       "session_revoked": "Ai fost deconectat. Se întâmplă când codul de acces e folosit pe mai mult de 5 dispozitive sau când sesiunea nu mai e validă. Introdu codul ca să te conectezi din nou.",
-      "account_deleted": "Contul tău a fost șters."
+      "account_deleted": "Contul tău a fost șters.",
+      "signed_out_device_limit": "Ai fost deconectat de pe acest dispozitiv: contul e folosit pe prea multe dispozitive (peste 5). Introdu codul ca să te conectezi din nou.",
+      "signed_out_logout": "Ai fost deconectat. Introdu codul ca să te conectezi din nou.",
+      "signed_out_security": "Pentru siguranța ta, ai fost deconectat. Introdu codul ca să te conectezi din nou.",
+      "signed_out_expired": "Sesiunea a expirat. Introdu codul ca să te conectezi din nou.",
+      "signed_out_admin": "Sesiunea a fost închisă de echipa de suport. Introdu codul ca să te conectezi din nou sau contactează-ne."
     },
     "update": {
       "title": "Actualizare obligatorie",

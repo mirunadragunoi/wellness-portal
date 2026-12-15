@@ -29,9 +29,21 @@ export function appLoginOutcome(err, t) {
   }
 }
 
-/** Mesajul afișat pe login după o delogare care nu a venit de la user (`?reason=`). */
+/**
+ * Mesajul afișat pe login după o delogare care nu a venit de la user (`?reason=`).
+ * Motivele vin de la backend (`error.reason`, contract v1.3, B3), mapate de RvdMobile;
+ * `session_revoked` = motiv necunoscut (backend mai vechi, token necunoscut).
+ */
+const SIGNED_OUT = {
+  device_limit: 'app.errors.signed_out_device_limit',
+  logout: 'app.errors.signed_out_logout',
+  refresh_reuse: 'app.errors.signed_out_security',
+  expired: 'app.errors.signed_out_expired',
+  admin: 'app.errors.signed_out_admin',
+  session_revoked: 'app.errors.session_revoked',
+  deleted: 'app.errors.account_deleted'
+}
+
 export function appLoggedOutMessage(reason, t) {
-  if (reason === 'session_revoked') return t('app.errors.session_revoked')
-  if (reason === 'deleted') return t('app.errors.account_deleted')
-  return ''
+  return SIGNED_OUT[reason] ? t(SIGNED_OUT[reason]) : ''
 }
