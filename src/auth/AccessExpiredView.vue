@@ -17,7 +17,8 @@
       >
         {{ t('app.expired.new_code') }}
       </button>
-      <button type="button" class="expired__btn" @click="retry">{{ t('app.expired.retry') }}</button>
+      <button type="button" class="expired__btn" :disabled="checking" @click="retry">{{ t('app.expired.retry') }}</button>
+      <p v-if="offline" class="expired__hint" role="status">{{ t('app.errors.network') }}</p>
       <RouterLink to="/contact" class="expired__link">{{ t('app.expired.contact') }}</RouterLink>
     </div>
   </div>
@@ -26,6 +27,7 @@
 <script setup>
 // View PARTAJAT, înregistrat în router doar când VITE_PLATFORM=app.
 // Textele (app.expired.*) vin din platform/locales, încărcate doar pe app.
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -48,8 +50,27 @@ function enterNewCode() {
   router.replace({ name: 'login' })
 }
 
-function retry() {
-  router.replace({ name: 'home' })
+const checking = ref(false)
+const offline = ref(false)
+
+/**
+ * mobile-v1: „Reîncearcă” verifică accesul pe server (GET /me; cu tokenul de acces expirat,
+ * refresh-ul cu refresh token-ul PĂSTRAT la ACCESS_EXPIRED). Abonamentul reînnoit → userul
+ * intră înapoi fără cod. Sesiune pierdută → login. Legacy: ca înainte, înapoi la home.
+ */
+async function retry() {
+  const rvdAuth = native()?.auth
+  if (rvdAuth?.mode !== 'mobile-v1') return router.replace({ name: 'home' })
+  checking.value = true
+  offline.value = false
+  try {
+    const r = await rvdAuth.checkAccess()
+    if (r === 'active') router.replace({ name: 'home' })
+    else if (r === 'logged_out') router.replace({ name: 'login', query: { reason: 'session_revoked' } })
+    else if (r === 'offline') offline.value = true
+  } finally {
+    checking.value = false
+  }
 }
 </script>
 
@@ -62,4 +83,6 @@ function retry() {
 .expired__btn { width: 100%; min-height: 50px; border-radius: 100px; border: 1px solid var(--border-default); background: transparent; color: var(--text-primary); font-family: var(--font-body); font-size: 15px; cursor: pointer; }
 .expired__btn--primary { border: none; background: var(--brand-primary); color: var(--brand-on-primary, #fff); }
 .expired__link { font-size: 14px; color: var(--text-muted); margin-top: 6px; }
+.expired__btn:disabled { opacity: 0.5; cursor: wait; }
+.expired__hint { font-size: 14px; color: var(--text-muted); }
 </style>

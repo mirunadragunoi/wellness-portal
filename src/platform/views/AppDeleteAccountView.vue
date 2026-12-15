@@ -10,7 +10,7 @@
         <p class="del__text">{{ t('app.delete.pending', { date: fmt(pending.completes_by) }) }}</p>
         <p v-if="pending.cancelable" class="del__text">{{ t('app.delete.cancel_until', { date: fmt(pending.cancelable_until) }) }}</p>
         <p v-else class="del__text">{{ t('app.delete.not_cancelable') }}</p>
-        <SubscriptionNote :note="pending.subscription_note" :manage-url="manageUrl" />
+        <SubscriptionNote :note="pending.subscription_note || note" :manage-url="manageUrl" />
         <button v-if="pending.cancelable" type="button" class="del__btn del__btn--primary" :disabled="busy" @click="cancel">
           {{ t('app.delete.cancel') }}
         </button>
@@ -108,13 +108,16 @@ const SubscriptionNote = defineComponent({
   }
 })
 
+// Starea ștergerii vine din `deletion` al GET /me (un singur /me: accesul + cererea în curs).
+// Fără rețea: ultima stare cunoscută (pendingDeletion cade singur pe ea).
 onMounted(async () => {
   try {
-    pending.value = await account?.pendingDeletion()
     const me = await native()?.auth?.me()
     access.value = me?.access || null
+    pending.value = await account?.pendingDeletion({ fresh: false })
   } catch {
     /* fără /me: nota rămâne generică */
+    pending.value = await account?.pendingDeletion({ fresh: false }).catch(() => null)
   } finally {
     loading.value = false
   }
@@ -130,8 +133,9 @@ async function submit() {
   error.value = ''
   busy.value = true
   try {
-    const r = await account.delete(reason.value || null)
-    pending.value = { ...r, cancelable: true }
+    await account.delete(reason.value || null)
+    // Răspunsul e doar afișare temporară; /me confirmă starea (cancelable_until, completes_by).
+    pending.value = await account.pendingDeletion()
   } catch (e) {
     error.value = errorText(e)
   } finally {
@@ -148,7 +152,7 @@ async function cancel() {
     confirmed.value = false
   } catch (e) {
     error.value = errorText(e)
-    pending.value = await account.pendingDeletion()
+    pending.value = await account.pendingDeletion().catch(() => pending.value)
   } finally {
     busy.value = false
   }

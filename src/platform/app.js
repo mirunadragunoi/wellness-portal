@@ -119,6 +119,8 @@ export async function bootstrapApp({ app, router, pinia }) {
     console.info('[app] /me →', r)
     if (r === 'expired') goExpired()
     else if (r === 'logged_out' && auth.isLoggedIn) goLogin({ reason: 'session_revoked' })
+    // Abonamentul reînnoit (la foreground): același refresh token merge, userul intră fără cod.
+    else if (r === 'active' && router.currentRoute.value.name === 'access-expired') router.replace({ name: 'home' })
   }
 
   let forced = null
