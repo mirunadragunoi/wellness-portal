@@ -33,9 +33,7 @@
       "account_deleted": "[EN] Your account has been deleted.",
       "signed_out_device_limit": "[EN] You have been signed out on this device because your access code is now used on more than 5 devices. Enter your code to sign in again.",
       "signed_out_logout": "[EN] You have been signed out. Enter your code to sign in again.",
-      "signed_out_security": "[EN] For your security, you have been signed out. Enter your code to sign in again.",
-      "signed_out_expired": "[EN] Your session has expired. Enter your code to sign in again.",
-      "signed_out_admin": "[EN] Your session was closed by our support team. Enter your code to sign in again, or contact us."
+      "signed_out_expired": "[EN] Your session has expired. Enter your code to sign in again."
     },
     "update": {
       "title": "[EN] Update required",

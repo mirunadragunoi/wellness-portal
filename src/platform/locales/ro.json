@@ -33,9 +33,7 @@
       "account_deleted": "Contul tău a fost șters.",
       "signed_out_device_limit": "Ai fost deconectat de pe acest dispozitiv: contul e folosit pe prea multe dispozitive (peste 5). Introdu codul ca să te conectezi din nou.",
       "signed_out_logout": "Ai fost deconectat. Introdu codul ca să te conectezi din nou.",
-      "signed_out_security": "Pentru siguranța ta, ai fost deconectat. Introdu codul ca să te conectezi din nou.",
-      "signed_out_expired": "Sesiunea a expirat. Introdu codul ca să te conectezi din nou.",
-      "signed_out_admin": "Sesiunea a fost închisă de echipa de suport. Introdu codul ca să te conectezi din nou sau contactează-ne."
+      "signed_out_expired": "Sesiunea a expirat. Introdu codul ca să te conectezi din nou."
     },
     "update": {
       "title": "Actualizare obligatorie",
