@@ -25,7 +25,7 @@
                 <strong>{{ t('sos.option1_title') }}</strong>
                 <span>{{ t('sos.option1_desc') }}</span>
               </div>
-              <Icon icon="lucide:chevron-right" class="sos-option__arrow app-icon app-icon--md app-icon--muted" aria-hidden="true" />
+              <Icon icon="lucide:chevron-right" class="sos-option__arrow rtl-flip app-icon app-icon--md app-icon--muted" aria-hidden="true" />
             </button>
             <button type="button" class="sos-option" @click="activeMode = 'grounding'">
               <span class="sos-option__icon">
@@ -35,7 +35,7 @@
                 <strong>{{ t('sos.option2_title') }}</strong>
                 <span>{{ t('sos.option2_desc') }}</span>
               </div>
-              <Icon icon="lucide:chevron-right" class="sos-option__arrow app-icon app-icon--md app-icon--muted" aria-hidden="true" />
+              <Icon icon="lucide:chevron-right" class="sos-option__arrow rtl-flip app-icon app-icon--md app-icon--muted" aria-hidden="true" />
             </button>
             <button type="button" class="sos-option" @click="goToSession">
               <span class="sos-option__icon">
@@ -45,7 +45,7 @@
                 <strong>{{ t('sos.option3_title') }}</strong>
                 <span>{{ t('sos.option3_desc') }}</span>
               </div>
-              <Icon icon="lucide:chevron-right" class="sos-option__arrow app-icon app-icon--md app-icon--muted" aria-hidden="true" />
+              <Icon icon="lucide:chevron-right" class="sos-option__arrow rtl-flip app-icon app-icon--md app-icon--muted" aria-hidden="true" />
             </button>
           </div>
 
@@ -101,7 +101,7 @@
 
           <!-- Back -->
           <button v-if="activeMode" type="button" class="sos-back" @click="resetMode">
-            <Icon icon="lucide:arrow-left" class="app-icon app-icon--xs" aria-hidden="true" />
+            <Icon icon="lucide:arrow-left" class="rtl-flip app-icon app-icon--xs" aria-hidden="true" />
             {{ t('common.back') }}
           </button>
         </div>
@@ -194,7 +194,7 @@ function goToSession() {
 .sos-title { font-family: var(--font-display); font-size: 32px; font-weight: 400; color: var(--text-primary); }
 .sos-subtitle { font-size: 15px; color: var(--text-secondary); margin-top: 8px; }
 .sos-close {
-  position: absolute; top: 20px; right: 20px;
+  position: absolute; top: 20px; inset-inline-end: 20px;
   width: 36px; height: 36px; border-radius: 50%;
   background: var(--bg-muted); border: none; cursor: pointer;
   font-size: 14px; color: var(--text-secondary);
@@ -209,7 +209,7 @@ function goToSession() {
   display: flex; align-items: center; gap: 16px;
   padding: 20px; border-radius: var(--radius);
   background: var(--bg-muted); border: 1.5px solid var(--border-subtle);
-  cursor: pointer; text-align: left; width: 100%;
+  cursor: pointer; text-align: start; width: 100%;
   transition: all var(--duration-normal) var(--ease-smooth);
 }
 .sos-option:hover { border-color: var(--sky-300); background: var(--sky-50); transform: translateX(4px); }

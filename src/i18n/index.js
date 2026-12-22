@@ -9,6 +9,7 @@ import baseFr from '@/i18n/locales/fr.json'
 // 'se' is the project's code for Swedish (country-derived, like 'cz' for
 // Czech); the ISO language code 'sv' only appears in <html lang>, see htmlLang().
 import baseSe from '@/i18n/locales/se.json'
+import baseAr from '@/i18n/locales/ar.json'
 
 import wellnessEn from '@/brands/wellness/i18n/locales/en.json'
 import wellnessRo from '@/brands/wellness/i18n/locales/ro.json'
@@ -24,6 +25,7 @@ import wellness3Ro from '@/brands/wellness3/i18n/locales/ro.json'
 import wellness3Cz from '@/brands/wellness3/i18n/locales/cz.json'
 import wellness3Fr from '@/brands/wellness3/i18n/locales/fr.json'
 import wellness3Se from '@/brands/wellness3/i18n/locales/se.json'
+import wellness3Ar from '@/brands/wellness3/i18n/locales/ar.json'
 
 // Market overlays (brand × country), merged last. Calmasoul GB: regulated
 // wording (no outcome claims, "Subscribe" CTAs), British spelling.
@@ -49,10 +51,10 @@ function mergeMessages(base, override) {
 const BRAND_LOCALES = {
   wellness: { en: wellnessEn, ro: wellnessRo, cz: wellnessCz, sk: wellnessSk, lv: wellnessLv },
   wellness2: { en: wellness2En, ro: wellness2Ro },
-  wellness3: { en: wellness3En, ro: wellness3Ro, cz: wellness3Cz, fr: wellness3Fr, se: wellness3Se }
+  wellness3: { en: wellness3En, ro: wellness3Ro, cz: wellness3Cz, fr: wellness3Fr, se: wellness3Se, ar: wellness3Ar }
 }
 
-const BASE_LOCALES = { en: baseEn, ro: baseRo, cz: baseCz, sk: baseSk, lv: baseLv, fr: baseFr, se: baseSe }
+const BASE_LOCALES = { en: baseEn, ro: baseRo, cz: baseCz, sk: baseSk, lv: baseLv, fr: baseFr, se: baseSe, ar: baseAr }
 
 const MARKET_LOCALES = {
   wellness3: { GB: { en: wellness3GbEn } }
@@ -83,13 +85,63 @@ function readSavedLocale() {
 
 const initialLocale = readSavedLocale()
 
+/**
+ * Arabic plural forms for messages used with a count, written with the number
+ * as digits: "{n} دقيقة | {n} دقيقتان | {n} دقائق | {n} دقيقة"
+ *   1 → one · 2 → two · 3–10 (also 103–110…) → few · everything else → many/other.
+ * A message with fewer than 4 forms falls back to its last form.
+ */
+function arabicPlural(choice, choicesLength) {
+  const n = Math.abs(Number(choice))
+  const mod100 = n % 100
+  let index = 3
+  if (n === 1) index = 0
+  else if (n === 2) index = 1
+  else if (mod100 >= 3 && mod100 <= 10) index = 2
+  return Math.min(index, choicesLength - 1)
+}
+
 export const i18n = createI18n({
   legacy: false,
   locale: initialLocale,
   fallbackLocale: 'en',
   messages: buildMessages(),
+  pluralRules: { ar: arabicPlural },
   globalInjection: true
 })
+
+/**
+ * Right-to-left locales. <html dir> flips the whole layout: flex and grid
+ * mirror on their own, component CSS uses logical properties
+ * (margin-inline-*, inset-inline-*, text-align: start/end) and
+ * direction-bound glyphs (arrows, chevrons) carry .rtl-flip.
+ */
+export const RTL_LOCALES = new Set(['ar'])
+
+export function isRtlLocale(locale) {
+  return RTL_LOCALES.has(locale)
+}
+
+/**
+ * Fonts for scripts the brand fonts do not cover, loaded only when that
+ * locale is shown (the Latin portals never download them). The brand's CSS
+ * puts them first for :root[lang="ar"].
+ */
+const LOCALE_FONT_HREF = {
+  ar: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap'
+}
+
+function ensureLocaleFont(locale) {
+  const href = LOCALE_FONT_HREF[locale]
+  if (!href || typeof document === 'undefined') return
+  const id = `locale-font-${locale}`
+  if (document.getElementById(id)) return
+  const link = document.createElement('link')
+  link.id = id
+  link.rel = 'stylesheet'
+  link.href = href
+  document.head.appendChild(link)
+}
 
 /**
  * What the page declares as its language: the market's value when it has one
@@ -102,17 +154,20 @@ function htmlLang(locale) {
   return getMarket()?.htmlLang || locale
 }
 
-if (typeof document !== 'undefined') {
-  document.documentElement.setAttribute('lang', htmlLang(initialLocale))
+function applyDocumentLocale(locale) {
+  if (typeof document === 'undefined') return
+  ensureLocaleFont(locale)
+  document.documentElement.setAttribute('lang', htmlLang(locale))
+  document.documentElement.setAttribute('dir', isRtlLocale(locale) ? 'rtl' : 'ltr')
 }
+
+applyDocumentLocale(initialLocale)
 
 export function setLocale(locale) {
   if (!country.languages.includes(locale)) return
   i18n.global.locale.value = locale
   setCookie(cookieName, locale)
-  if (typeof document !== 'undefined') {
-    document.documentElement.setAttribute('lang', htmlLang(locale))
-  }
+  applyDocumentLocale(locale)
 }
 
 export function getCurrentLocale() {
@@ -126,7 +181,14 @@ export const LOCALE_LABELS = {
   sk: 'Slovenčina',
   lv: 'Latviešu',
   fr: 'Français',
-  se: 'Svenska'
+  se: 'Svenska',
+  ar: 'العربية'
+}
+
+/** Short label on the two-language toggle: the language you switch TO. */
+export const LOCALE_SHORT_LABELS = {
+  en: 'EN',
+  ar: 'عربي'
 }
 
 export const availableLocales = country.languages.map(code => ({

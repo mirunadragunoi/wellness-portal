@@ -12,7 +12,7 @@
 
     <!-- SOS center button -->
     <button class="bottom-bar__sos" @click="uiStore.openSOS()">
-      <span class="bottom-bar__sos-inner">SOS</span>
+      <span class="bottom-bar__sos-inner">{{ t('common.sos') }}</span>
     </button>
 
     <RouterLink to="/learn"   class="bottom-bar__item" :class="{ active: route.name === 'learn' }">
@@ -41,7 +41,7 @@ const uiStore = useUIStore()
 .bottom-bar {
   display: none;
   position: fixed;
-  bottom: 0; left: 0; right: 0;
+  bottom: 0; inset-inline-start: 0; inset-inline-end: 0;
   height: var(--bottom-bar-height);
   background: rgba(7, 13, 26, 0.94);
   border-top: 1px solid rgba(255, 255, 255, 0.08);

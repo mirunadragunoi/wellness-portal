@@ -7,7 +7,7 @@
       <h3 class="article-card__title">{{ article.title }}</h3>
       <p class="article-card__excerpt">{{ article.excerpt }}</p>
       <div class="article-card__meta">
-        <span class="article-card__time">{{ t('learn.read_time', { n: article.readTime }) }}</span>
+        <span class="article-card__time">{{ t('learn.read_time', { n: article.readTime }, article.readTime) }}</span>
         <div class="article-card__actions">
           <a
             v-if="article.downloadUrl"

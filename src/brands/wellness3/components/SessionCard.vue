@@ -148,7 +148,7 @@ const durationLabel = computed(() => {
 .session-card__badge {
   position: absolute;
   top: 10px;
-  left: 10px;
+  inset-inline-start: 10px;
   z-index: 1;
   padding: 3px 10px;
   border-radius: var(--radius-full);
@@ -197,8 +197,8 @@ const durationLabel = computed(() => {
 .session-card__meta-bottom {
   position: absolute;
   bottom: 10px;
-  left: 12px;
-  right: 12px;
+  inset-inline-start: 12px;
+  inset-inline-end: 12px;
   color: rgba(255, 255, 255, 0.65);
   font-size: 11px;
   font-weight: 600;
@@ -233,7 +233,7 @@ const durationLabel = computed(() => {
 .session-card__fav {
   position: absolute;
   top: 10px;
-  right: 10px;
+  inset-inline-end: 10px;
   z-index: 2;
   width: 32px;
   height: 32px;

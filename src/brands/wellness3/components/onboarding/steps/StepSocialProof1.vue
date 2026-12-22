@@ -3,7 +3,7 @@
     <div class="proof-visual">
       <div class="proof-orb">
         <span class="proof-orb__num">95%</span>
-        <span class="proof-orb__label">less stress</span>
+        <span class="proof-orb__label">{{ t('onboarding.step2_stat_label') }}</span>
       </div>
     </div>
     <h2 class="proof-title">{{ t('onboarding.step2_title') }}</h2>

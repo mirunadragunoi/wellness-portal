@@ -98,8 +98,8 @@ const ctaPhotos = [ctaBg1, ctaBg2, ctaBg3]
   line-height: 1.75;
   margin-bottom: 32px;
   max-width: 480px;
-  margin-left: auto;
-  margin-right: auto;
+  margin-inline-start: auto;
+  margin-inline-end: auto;
 }
 
 .cta-btn {

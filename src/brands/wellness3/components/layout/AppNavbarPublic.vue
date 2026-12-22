@@ -20,9 +20,13 @@
         <RouterLink to="/signup" class="btn btn-primary">{{ t('nav.cta') }}</RouterLink>
       </div>
 
-      <button class="navbar__burger" @click="mobileOpen = !mobileOpen" :class="{ open: mobileOpen }" :aria-label="$t('common.toggle_menu')">
-        <span /><span /><span />
-      </button>
+      <div class="navbar__mobile-bar">
+        <!-- Language toggle stays reachable on phones (SA: Arabic / English). -->
+        <LanguageSelector />
+        <button class="navbar__burger" @click="mobileOpen = !mobileOpen" :class="{ open: mobileOpen }" :aria-label="$t('common.toggle_menu')">
+          <span /><span /><span />
+        </button>
+      </div>
     </div>
 
     <Transition name="mobile-menu">
@@ -138,6 +142,12 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 .btn-ghost { background: rgba(255, 255, 255, 0.06); color: var(--text-secondary); border: 1px solid var(--glass-border); }
 .btn-ghost:hover { color: var(--violet); }
 
+.navbar__mobile-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+
 .navbar__burger {
   display: none;
   flex-direction: column;
@@ -196,6 +206,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
     border-radius: var(--r);
   }
   .navbar__links, .navbar__actions { display: none; }
+  .navbar__mobile-bar { display: flex; }
   .navbar__burger { display: flex; }
 }
 </style>

@@ -111,6 +111,8 @@ Categoria e derivată prin keyword matching pe `code`/`title` (`stress`, `sleep`
 
 Folosit în ~16 call-site-uri (HomeRecommended/HomeMomentOfDay/ExploreView/ProfileView favorites/PlayerPostSession/AppMiniPlayer + HomeView pe wellness2/3). **NU folosesc helper-ul intenționat:** `AppSOSOverlay` (id hardcoded `med-010`, mereu audio) și `ArticleView.listenAudio` (forțează audio session cu autoplay pentru un articol).
 
+**Încărcarea catalogului** (`stores/products.js`): `fetchProducts()` refolosește cererea în curs, `reload()` forțează una nouă (schimbarea limbii); niciuna nu aruncă, eroarea stă în `productsStore.error`. Explore și Learn (wellness3) arată „se încarcă” / eroare cu „Reîncearcă”, **niciodată „No sessions found” cât timp catalogul nu a venit** (era bug-ul de pe producție: pe mobil și la rețea lentă sau eșuată). Clasificarea audio (meditație / soundscape / discurs) se face întâi după calea fișierului (`/soundscapes/`, `/motivational_speeches/`), fiindcă produsele type 6 au `code` gol.
+
 **Auto-inject pe toate apelurile** (din `services/api.js`):
 - `portal_name` = brand identifier (`Harmonoria` / `Innerawake` / `Calmasoul`)
 - `country` = cod țară 2 litere UPPERCASE (`GB` / `CZ` / `SK` / `RO` / `LV` / `FR` / `SE`) — Regatul Unit e `GB` din 2026-11-09 (`billing.country` id 1 redenumit din `UK`; backend-ul caută țara după cod, deci `UK` nu mai răspunde)
@@ -144,7 +146,7 @@ Pentru GET: ca query params. Pentru POST/PUT: în body.
 
 **Detectare country** (în `src/config/brand.js → getCountryKey()`), priorități:
 1. `?country=XX` URL param (dev/test override, normalizat upper)
-2. Subdomain: `cz.` → CZ, `sk.` → SK, `ro.` → RO, `lv.` → LV, `fr.` → FR, `se.` → SE, `www.`, apex, `gb.` sau `uk.` → GB
+2. Subdomain: `cz.` → CZ, `sk.` → SK, `ro.` → RO, `lv.` → LV, `fr.` → FR, `se.` → SE, `sa.` → SA, `www.`, apex, `gb.` sau `uk.` → GB
 3. Fallback: prima țară din allow-list-ul brand-ului
 
 **Matrice brand × country × limbi disponibile** (`src/config/brands/*.js` → `countries[]` + `src/config/countries.js` → `COUNTRIES`):
@@ -162,8 +164,9 @@ Pentru GET: ca query params. Pentru POST/PUT: în body.
 | Calmasoul    | calmasoul.com         | `ro.`       | RO      | ro                  | ro      |
 | Calmasoul    | calmasoul.com         | `fr.`       | FR      | fr                  | fr      |
 | Calmasoul    | calmasoul.com         | `se.`       | SE      | se                  | se      |
+| Calmasoul    | calmasoul.com         | `sa.`       | SA      | ar, en              | ar      |
 
-**GB e doar engleză pe TOATE brandurile** din 2026-11-17 (`d71978a`, decizia owner-ului): `COUNTRIES.GB.languages = ['en']` în `countries.js`. Toate țările au acum o singură limbă. Cookie-ul `ro` rămas la un vizitator GB e ignorat de `readSavedLocale()` (validat contra listei) → cade pe `en`. Fișierele `ro` rămân, le folosește piața RO.
+**GB e doar engleză pe TOATE brandurile** din 2026-11-17 (`d71978a`, decizia owner-ului): `COUNTRIES.GB.languages = ['en']` în `countries.js`. Toate țările au o singură limbă, **în afară de SA** (Calmasoul, `ar` + `en`). Cookie-ul `ro` rămas la un vizitator GB e ignorat de `readSavedLocale()` (validat contra listei) → cade pe `en`. Fișierele `ro` rămân, le folosește piața RO.
 
 **Înregistrare externă per instanță** (`src/config/brands/*.js → registrationUrls`):
 - Unele instanțe au un URL extern de înregistrare (landing premium) în loc de fluxul intern `/signup`. **Cheie = cod țară** (rezolvat din subdomeniu), fiindcă fiecare landing premium e o instanță de țară dedicată: Harmonoria `SK` (`sk.`) → `premium.harmonoria.com/skharm/click/`, Harmonoria `LV` (`lv.`) → `premium.harmonoria.com/lvharm/mo/`, Harmonoria `CZ` (`cz.`) → `premium.harmonoria.com/czharm/click/` (**PLACEHOLDER** — confirmă URL-ul real; vezi `TODO(CZ)` în `wellness.js`), Innerawake `RO` (`ro.`) → `subscribe.innerawake.com/trezit/`, Calmasoul `CZ` (`cz.`) → `premium.calmasoul.com/czcalm/`, Calmasoul `RO` (`ro.`) → `premium.calmasoul.com/rocalm/click/`, Calmasoul `FR` (`fr.`) → `premium.calmasoul.com/frcalm/click/` (**PLACEHOLDER** — încă nu există landing FR real; vezi `TODO(FR)` în `wellness3.js`), Calmasoul `SE` (`se.`) → `premium.calmasoul.com/` (din `calmasoulSe.subscribeUrl` — pe SE comanda se face pe landing, cu MSISDN + PIN).
@@ -174,15 +177,15 @@ Pentru GET: ca query params. Pentru POST/PUT: în body.
 - GB: fără URL extern → `/signup` intern. Instanță nouă = țară în `countries[]` + subdomeniu în `countries.js` + o linie (cheie = cod țară) în `registrationUrls`.
 
 **Selectorul de limbă** (`components/layout/LanguageSelector.vue`):
-- Afișat în navbar (Auth + Public) **doar dacă country are 2+ limbi**. Momentan **nicio țară** nu are 2+ limbi (GB a rămas doar `en`), deci selectorul nu apare nicăieri; codul rămâne pentru o piață viitoare bilingvă.
+- Afișat în navbar (Auth + Public) **doar dacă country are 2+ limbi**. Momentan doar **SA** (Calmasoul, `ar`/`en`). La exact 2 limbi, versiunea wellness3 e un **singur buton** care arată limba în care treci (`EN` / `عربي`, din `LOCALE_SHORT_LABELS`), ca la Goal Plaza; la 3+ rămâne dropdown-ul. Pe mobil stă lângă burger (`.navbar__mobile-bar`), deci nu trebuie deschis meniul.
 - La schimbare: persist în **cookie** (`{brand-storagePrefix}-locale-{country}`, ex: `harmonoria-locale-GB`), `SameSite=Lax`, max-age 1 an.
-- După select, refresh `productsStore` pentru ca traducerile catalogului să vină de la backend cu noua limbă.
+- După select, `productsStore.reload()` (catalogul vine de la backend cu noul `language=`). Player-ul și progresul nu sunt atinse: audio-ul continuă. Un răspuns vechi care sosește după unul nou e ignorat (`latestRequest` în `stores/products.js`).
 
 **Fișiere locale** (cheie = limbă, NU țară):
-- `src/i18n/locales/{en,ro,cz,sk,lv,fr,se}.json` — base **NEUTRU** (fără referințe la branduri); `brand.name = "Wellness Portal"`, `footer.copy = "© 2026 All rights reserved."`, `onboarding.step4_body` fără numele brand-ului
+- `src/i18n/locales/{en,ro,cz,sk,lv,fr,se,ar}.json` — base **NEUTRU** (fără referințe la branduri); `brand.name = "Wellness Portal"`, `footer.copy = "© 2026 All rights reserved."`, `onboarding.step4_body` fără numele brand-ului
 - `src/brands/wellness/i18n/locales/{en,ro,cz,sk,lv}.json` — Harmonoria overrides (lv = piața Letonia)
 - `src/brands/wellness2/i18n/locales/{en,ro}.json` — Innerawake overrides
-- `src/brands/wellness3/i18n/locales/{en,ro,cz,fr,se}.json` — Calmasoul overrides (fr = piața Franța, se = piața Suedia)
+- `src/brands/wellness3/i18n/locales/{en,ro,cz,fr,se,ar}.json` — Calmasoul overrides (fr = piața Franța, se = piața Suedia, ar = piața Arabia Saudită)
 
 **Adăugare limbă NOUĂ** (ex: `lv`, `fr`, `se`): importurile în `src/i18n/index.js` sunt **statice**, deci nu e destul să pui fișierul JSON. Trebuie: (1) `src/i18n/locales/{lang}.json` base + (2) override-ul de brand `src/brands/{brand}/i18n/locales/{lang}.json`, apoi (3) în `index.js`: `import` base + brand, adaugă în `BASE_LOCALES`, `BRAND_LOCALES.{brand}` și `LOCALE_LABELS` (ex: `lv: 'Latviešu'`, `fr: 'Français'`, `se: 'Svenska'`).
 - ⚠ Dacă limba trăiește pe o singură piață (ca `se`), **nu-ți trebuie overlay de piață** (`i18n/markets/`): formulările specifice pieței pot sta direct în override-ul de brand, fiindcă nimeni altcineva nu vede limba aceea.
@@ -207,6 +210,8 @@ http://localhost:5173/?country=se   # SE (doar pe wellness3 — vezi allow-list-
 http://localhost:5173/?country=GB   # GB (sau orice case)
 ```
 Override-ul prinde doar dacă country e în allow-list-ul brand-ului. Altfel cade pe default.
+
+⚠ `?country=` ține **doar pe primul URL**: nu e salvat, deci după prima navigare internă apelurile API cad pe țara implicită. Pentru teste reale pe o piață, folosește subdomeniul pe localhost: `http://sa.calmasoul.localhost:5173/` (Chrome rezolvă orice `*.localhost` la 127.0.0.1, iar codul citește `sa` din host).
 
 ---
 
@@ -241,6 +246,22 @@ Implementat 2026-11-16 după `docs/BRIEF_SE_CALMASOUL.md` (scris din backendul r
 - ⚠ **`<html lang>`:** `htmlLang()` din `i18n/index.js` consultă acum piața pentru **orice** locale, nu doar `en` — altfel SE s-ar declara `lang="se"`, care e **sami de nord**, nu suedeză. GB rămâne pe `en-GB`.
 - ⚠ **Până când scriptul SQL cu conținutul suedez rulează pe producție**, rutele legale dau `2104` și `/wellness/about` dă `404 ERR_ABOUT_NOT_FOUND`. Nu e bug de frontend și **nu există fallback pe engleză** (join strict pe țară).
 - În afara proiectului: landing-ul (alt pipeline), grila de payout și credențialele Viatel.
+
+## Calmasoul SA (sa.calmasoul.com, Mobimind / Mobily) — arabă + engleză, RTL
+
+Implementat 2026-12-22 (branch `feature/calmasoul-ksa-arabic`), după `BRIEF_Calmasoul_AR_Frontend.md` (Drive, `MOBIMIND KSA IRAQ`). Primul operator: Mobily. Model: iq.goalplaza.com (`fotball-portal`).
+
+- **Țara `SA`** (`countries.js`): `defaultLanguage: 'ar'`, `languages: ['ar', 'en']`; subdomeniu `sa.`. Fără `registrationUrls.SA` încă → `/signup` intern. Fără config de piață (`getMarket()` = null): **nu apar textele UK** (£4.50/week, STOP 65065, „bill payer”).
+- **Limba `ar`** e ISO, deci nu trebuie `htmlLang`. `lang="ar"` + `dir="rtl"` le pune `applyDocumentLocale()` din `i18n/index.js` (la init și la fiecare `setLocale`). `RTL_LOCALES = {'ar'}`.
+- **Plurale arabe:** `pluralRules.ar` cu 4 forme, în ordinea `1 | 2 | 3–10 | 11+` (0 ia ultima formă). În vue-i18n, un apel cu parametri **nu pluralizează** decât dacă dai numărul ca al 3-lea argument: `t('learn.read_time', { minutes: n }, n)`.
+- **Unități și date:** prin `src/utils/localeFormat.js` (`minutesLabel`, `minutesFromSeconds`, `daysLabel`, `daysShortLabel`, `totalTimeLabel`, `weekdayLabel`, `longDateLabel`), nu „min”/„d” hardcodat sau `dayjs().format('ddd')`. Locale-ul Intl pentru `ar` e `ar-SA-u-ca-gregory-nu-latn`: calendar gregorian și cifre occidentale (deliberat, ca pe Goal Plaza).
+- **Font arab** încărcat doar pentru `ar` (`ensureLocaleFont`, `<link id="locale-font-ar">`): IBM Plex Sans Arabic (text) + Noto Naskh Arabic (titluri). În `base.css`: `:root[lang="ar"]` schimbă `--font-display`/`--font-body` și anulează `letter-spacing` / `text-transform` (stricau legăturile literelor arabe).
+- **Reguli RTL în CSS (wellness3):** proprietăți logice (`inset-inline-start/end`, `margin-inline-*`, `padding-inline-*`, `text-align: start/end`) în loc de `left/right`. Excepții lăsate fizice: centrare cu `left: 50%` + `translateX(-50%)`. Icoanele direcționale (`arrow-left`, `chevron-right`) au clasa `.rtl-flip` (oglindite în RTL). **Controalele media rămân LTR** (`direction: ltr` pe progress + butoanele player-ului, `dir="ltr"` pe bara mini-player-ului): timpul curge de la stânga la dreapta oriunde.
+- **Categorii arabe din backend:** `CATEGORY_KEYWORDS_AR` în `stores/products.js` (توتر, نوم, تركيز...), iar `translateTaxonomyLabel` afișează eticheta arabă ca atare (nu o golește).
+- **Catalog SA/ar (backend):** 69 produse; încă în engleză: toate cele 32 titluri type 6 (meditații, soundscapes, discursuri), articolele 1802–1807 și 1840–1845, unele descrieri video. Audio/video rămân cu voce engleză (decizia owner-ului: nimic deocamdată).
+- ⚠ **Pagini legale SA:** nu există încă în baza de date (terms 2009, privacy 2010, cookies 2064, faq 2007, contact 2008, unsubscribe 2011, customer_care 2104, about 4014), nici în `ar`, nici în `en`. Textele sunt în lucru pe backend (`calmasoul_legal_review_ar.csv` în Drive).
+- **Telefon dezabonare:** `phoneCountries` are `SA +966 /^5\d{8}$/`. reCAPTCHA se încarcă în limba paginii (`RECAPTCHA_HL`: cz→cs, se→sv, ar→ar).
+- **De semnalat compliance:** pe SA apar (ca pe toate piețele nereglementate) metricile landing-ului (87%, 12.000+), testimonialele și promisiunile din onboarding (95%).
 
 ## Navigare & auth public
 
@@ -306,8 +327,9 @@ Comportament cerut explicit de user: audio-ul curent NU se oprește la navigare,
 - Statistici progres (streak, ore, grafice Chart.js)
 - Articole educative (cu PDF de la API)
 - Persistență date (localStorage via Pinia)
-- Multi-country routing (subdomain → country, `?country=` dev override) — GB, SK, RO, CZ, LV, FR, SE
-- Multi-language i18n (en, ro, cz, sk, lv, fr, se), o limbă per țară; selector în navbar + persist în cookie, activ doar pe țări cu 2+ limbi (momentan niciuna)
+- Multi-country routing (subdomain → country, `?country=` dev override) — GB, SK, RO, CZ, LV, FR, SE, SA
+- Multi-language i18n (en, ro, cz, sk, lv, fr, se, ar), o limbă per țară în afară de SA (ar/en); selector în navbar + persist în cookie, activ doar pe țări cu 2+ limbi (SA)
+- RTL complet pentru arabă pe Calmasoul (vezi secțiunea Calmasoul SA)
 - User-action logging (602 launch / 603 page_view / 604 consumption) → `store.portal_event_log` via `api.logEvent` (fire-and-forget; necesită endpoint backend `POST /wellness/logEvent`)
 - Formular de dezabonare cu reCAPTCHA v2, validare telefon per țară (GB/RO/CZ/SK/SE) și mesaje localizate pe error-code-urile backend (2057/2048/2031/2027/2053)
 

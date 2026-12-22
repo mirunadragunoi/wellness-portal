@@ -26,7 +26,7 @@
         <button
           type="button"
           class="session-card__play"
-          :aria-label="'Play ' + session.title"
+          :aria-label="t('player.play_title', { title: session.title })"
           @click.stop="emit('play', session)"
         >
           <Icon icon="lucide:play" class="app-icon app-icon--sm" />
@@ -65,6 +65,7 @@ import { useI18n } from 'vue-i18n'
 import { useProgressStore } from '@/stores/progress'
 import { normalizeProductImageUrl } from '@/utils/productImageUrl'
 import { translateTaxonomyLabel } from '@/utils/i18nLabels'
+import { minutesFromSeconds } from '@/utils/localeFormat'
 
 const { t } = useI18n()
 
@@ -95,8 +96,7 @@ const fallbackGradient = computed(() =>
 )
 
 const durationLabel = computed(() => {
-  const m = Math.round(props.session.duration / 60)
-  return `${m} ${t('explore.min')}`
+  return minutesFromSeconds(props.session.duration)
 })
 </script>
 
@@ -156,7 +156,7 @@ const durationLabel = computed(() => {
 .session-card__badge {
   position: absolute;
   top: 10px;
-  left: 10px;
+  inset-inline-start: 10px;
   z-index: 1;
   padding: 3px 10px;
   border-radius: var(--radius-full);
@@ -205,8 +205,8 @@ const durationLabel = computed(() => {
 .session-card__meta-bottom {
   position: absolute;
   bottom: 10px;
-  left: 12px;
-  right: 12px;
+  inset-inline-start: 12px;
+  inset-inline-end: 12px;
   color: rgba(255, 255, 255, 0.65);
   font-size: 11px;
   font-weight: 600;
@@ -241,7 +241,7 @@ const durationLabel = computed(() => {
 .session-card__fav {
   position: absolute;
   top: 10px;
-  right: 10px;
+  inset-inline-end: 10px;
   z-index: 2;
   width: 32px;
   height: 32px;

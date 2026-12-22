@@ -72,11 +72,11 @@
                 class="goal-chip"
               >
                 <Icon :icon="ONBOARDING_OBJECTIVE_ICONS[obj] || 'lucide:circle'" class="goal-chip__icon app-icon app-icon--xs app-icon--primary" />
-                {{ obj }}
+                {{ te(`onboarding.obj_${obj}`) ? t(`onboarding.obj_${obj}`) : obj }}
               </span>
               <RouterLink to="/onboarding" class="goal-chip goal-chip--edit">
                 {{ t('profile.edit_goals') }}
-                <Icon icon="lucide:chevron-right" class="goal-chip__chev app-icon app-icon--xs" />
+                <Icon icon="lucide:chevron-right" class="goal-chip__chev rtl-flip app-icon app-icon--xs" />
               </RouterLink>
             </div>
           </div>
@@ -95,7 +95,7 @@
                 </div>
                 <div class="fav-item__info">
                   <p class="fav-item__title">{{ s.title }}</p>
-                  <p class="fav-item__meta">{{ Math.round(s.duration / 60) }} {{ t('explore.min') }} · {{ translateTaxonomyLabel(t, s.category) }}</p>
+                  <p class="fav-item__meta">{{ minutesFromSeconds(s.duration) }} · {{ translateTaxonomyLabel(t, s.category) }}</p>
                 </div>
                 <button type="button" class="fav-item__remove" @click.stop="progressStore.toggleFavorite(s.id)" :title="t('common.close')">
                   <Icon icon="lucide:x" class="app-icon app-icon--sm" />
@@ -149,10 +149,11 @@ import BaseModal from '@/components/base/BaseModal.vue'
 import { AVATAR_ICONS, ONBOARDING_OBJECTIVE_ICONS, sessionTypeIcon } from '@/constants/appIcons'
 import { routeForProduct } from '@/utils/productKinds'
 import { formatLocalizedDate, translateTaxonomyLabel } from '@/utils/i18nLabels'
+import { daysShortLabel, minutesFromSeconds } from '@/utils/localeFormat'
 
 const avatarKeys = Object.keys(AVATAR_ICONS)
 
-const { t, locale }  = useI18n()
+const { t, te, locale }  = useI18n()
 const router         = useRouter()
 const userStore      = useUserStore()
 const authStore      = useAuthStore()
@@ -172,7 +173,7 @@ const memberSince = computed(() =>
 const miniStats = computed(() => [
   { icon: 'lucide:headphones', value: progressStore.totalSessions, label: t('progress.total_sessions') },
   { icon: 'lucide:clock',      value: progressStore.totalTimeFormatted, label: t('progress.total_time') },
-  { icon: 'lucide:flame',      value: `${progressStore.currentStreak}${t('progress.days').charAt(0)}`, label: t('progress.current_streak') }
+  { icon: 'lucide:flame',      value: daysShortLabel(progressStore.currentStreak), label: t('progress.current_streak') }
 ])
 
 const favoriteSessions = computed(() =>
