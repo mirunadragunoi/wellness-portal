@@ -19,7 +19,7 @@
         <p class="cta-card__body">{{ t('finalCta.body') }}</p>
         <RouterLink to="/signup" class="cta-btn">{{ t('finalCta.btn') }}</RouterLink>
         <MarketPriceNotice v-if="market" class="cta-card__price" />
-        <p v-else class="cta-card__note">{{ t('finalCta.note') }}</p>
+        <p v-else-if="!claimsHidden" class="cta-card__note">{{ t('finalCta.note') }}</p>
       </div>
     </div>
   </section>
@@ -28,11 +28,12 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { LANDING_IMAGES } from '@/constants/landingImages'
-import { getMarket } from '@/config/market'
+import { getMarket, hidesClaims } from '@/config/market'
 import MarketPriceNotice from './MarketPriceNotice.vue'
 
 const { t } = useI18n()
 const market = getMarket()
+const claimsHidden = hidesClaims()
 const { ctaBg1, ctaBg2, ctaBg3 } = LANDING_IMAGES
 const ctaPhotos = [ctaBg1, ctaBg2, ctaBg3]
 </script>

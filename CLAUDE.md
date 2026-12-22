@@ -261,7 +261,8 @@ Implementat 2026-12-22 (branch `feature/calmasoul-ksa-arabic`), după `BRIEF_Cal
 - **Catalog SA/ar (backend):** 69 produse; încă în engleză: toate cele 32 titluri type 6 (meditații, soundscapes, discursuri), articolele 1802–1807 și 1840–1845, unele descrieri video. Audio/video rămân cu voce engleză (decizia owner-ului: nimic deocamdată).
 - ⚠ **Pagini legale SA:** nu există încă în baza de date (terms 2009, privacy 2010, cookies 2064, faq 2007, contact 2008, unsubscribe 2011, customer_care 2104, about 4014), nici în `ar`, nici în `en`. Textele sunt în lucru pe backend (`calmasoul_legal_review_ar.csv` în Drive).
 - **Telefon dezabonare:** `phoneCountries` are `SA +966 /^5\d{8}$/`. reCAPTCHA se încarcă în limba paginii (`RECAPTCHA_HL`: cz→cs, se→sv, ar→ar).
-- **De semnalat compliance:** pe SA apar (ca pe toate piețele nereglementate) metricile landing-ului (87%, 12.000+), testimonialele și promisiunile din onboarding (95%).
+- **Fără afirmații de rezultat pe SA** (decizia owner-ului, 2026-12-22), ca pe GB: ascunse procentele de pe landing (87%), „12.000+”, testimonialele, „fără card de credit” și cercul 95% din onboarding. O singură regulă: `hidesClaims()` din `config/market.js` (adevărat pe orice piață reglementată + țările din `CLAIMS_FREE_COUNTRIES`, azi `wellness3: ['SA']`). Textele neutre de onboarding (`step2_body`, `step4_body`) vin din overlay-urile `i18n/markets/sa.{en,ar}.json`. Cercul 95% e ascuns acum și pe GB/SE (înainte rămăsese vizibil pe GB, deși textul de sub el fusese neutralizat).
+- **Abonarea pe SA:** butoanele duc la `/signup` intern până vine landing-ul de abonare Mobily (separat, mai târziu) → atunci o linie în `registrationUrls.SA`.
 
 ## Navigare & auth public
 
