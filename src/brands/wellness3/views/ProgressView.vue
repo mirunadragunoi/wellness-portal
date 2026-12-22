@@ -18,11 +18,11 @@
         </article>
         <article class="stat-card">
           <p>{{ t('progress.current_streak') }}</p>
-          <h2>{{ progressStore.streakDays }}d</h2>
+          <h2>{{ daysShortLabel(progressStore.streakDays) }}</h2>
         </article>
         <article class="stat-card">
           <p>{{ t('progress.longest_streak') }}</p>
-          <h2>{{ progressStore.longestStreak }}d</h2>
+          <h2>{{ daysShortLabel(progressStore.longestStreak) }}</h2>
         </article>
       </section>
 
@@ -44,7 +44,7 @@
               <div class="recent-item__thumb" />
               <div class="recent-item__meta">
                 <p>{{ s.title }}</p>
-                <small>{{ formatDate(s.completedAt) }} · {{ Math.round((s.duration || 0) / 60) }} {{ t('explore.min') }}</small>
+                <small>{{ formatDate(s.completedAt) }} · {{ minutesFromSeconds(s.duration || 0) }}</small>
               </div>
             </div>
           </div>
@@ -57,7 +57,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import dayjs from 'dayjs'
+import { daysShortLabel, minutesFromSeconds, weekdayTimeLabel } from '@/utils/localeFormat'
 import { useMoodStore } from '@/stores/mood'
 import { useProgressStore } from '@/stores/progress'
 
@@ -69,7 +69,7 @@ const recent = computed(() => progressStore.recentSessions.slice(0, 6))
 
 function formatDate(date) {
   if (!date) return t('common.today')
-  return dayjs(date).format('ddd, HH:mm')
+  return weekdayTimeLabel(date)
 }
 </script>
 

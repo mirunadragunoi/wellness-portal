@@ -20,7 +20,7 @@ const phrase = getPhraseOfDay()
 }
 .phrase-card::before {
   content: '';
-  position: absolute; top: -30px; right: -30px;
+  position: absolute; top: -30px; inset-inline-end: -30px;
   width: 150px; height: 150px; border-radius: 50%;
   background: rgba(255,255,255,0.06);
 }

@@ -1,7 +1,7 @@
 <template>
   <button class="sos-button" @click="uiStore.openSOS()" :aria-label="t('nav.sos')">
     <span class="sos-button__ring" />
-    <span class="sos-button__inner">SOS</span>
+    <span class="sos-button__inner">{{ t('common.sos') }}</span>
   </button>
 </template>
 
@@ -16,7 +16,7 @@ const uiStore = useUIStore()
 .sos-button {
   position: fixed;
   bottom: 90px;
-  right: 24px;
+  inset-inline-end: 24px;
   z-index: 70;
   width: 56px; height: 56px;
   border-radius: 50%;

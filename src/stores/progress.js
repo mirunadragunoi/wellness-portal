@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import dayjs from 'dayjs'
 import { api } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
+import { totalTimeLabel, weekdayLabel } from '@/utils/localeFormat'
 
 export const useProgressStore = defineStore('progress', {
   state: () => ({
@@ -23,10 +24,8 @@ export const useProgressStore = defineStore('progress', {
     totalTimeFormatted: (state) => {
       const total = state.apiStats?.total_time_seconds
         ?? state.completedSessions.reduce((sum, s) => sum + (s.duration || 0), 0)
-      const hours   = Math.floor(total / 3600)
-      const minutes = Math.floor((total % 3600) / 60)
-      if (hours > 0) return `${hours}h ${minutes}m`
-      return `${minutes}m`
+      // "1h 20m" in English, "1 س 20 د" in Arabic (common.time_hm / time_m).
+      return totalTimeLabel(total)
     },
 
     // These getters are used by ProgressStatsGrid — read from apiStats when available
@@ -45,7 +44,7 @@ export const useProgressStore = defineStore('progress', {
         const completed = state.completedSessions.some(s =>
           dayjs(s.completedAt).format('YYYY-MM-DD') === date
         )
-        days.push({ date, label: dayjs().subtract(i, 'day').format('dd'), completed })
+        days.push({ date, label: weekdayLabel(date, 'narrow'), completed })
       }
       return days
     },

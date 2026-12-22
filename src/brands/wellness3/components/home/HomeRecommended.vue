@@ -4,7 +4,7 @@
       <h2 class="recommended__title">{{ t('home.recommended_title') }}</h2>
       <RouterLink to="/explore" class="recommended__see-all">
         {{ t('home.see_all') }}
-        <Icon icon="lucide:chevron-right" class="app-icon app-icon--xs" aria-hidden="true" />
+        <Icon icon="lucide:chevron-right" class="rtl-flip app-icon app-icon--xs" aria-hidden="true" />
       </RouterLink>
     </div>
     <div class="recommended__scroll">
@@ -110,7 +110,7 @@ function goToSession(session) {
   display: flex; align-items: center; justify-content: center;
 }
 .session-card__badge {
-  position: absolute; top: 10px; left: 10px;
+  position: absolute; top: 10px; inset-inline-start: 10px;
   padding: 3px 8px; border-radius: 100px;
   font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
   background: rgba(255, 255, 255, 0.92);
@@ -128,7 +128,7 @@ function goToSession(session) {
 }
 .session-card:hover .session-card__play { transform: scale(1.15); }
 .session-card__type-icon {
-  position: absolute; bottom: 10px; right: 10px;
+  position: absolute; bottom: 10px; inset-inline-end: 10px;
   width: 28px; height: 28px; border-radius: 8px;
   background: rgba(255,255,255,0.92);
   display: flex; align-items: center; justify-content: center;

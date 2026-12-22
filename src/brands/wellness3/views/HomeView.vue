@@ -12,7 +12,7 @@
       <section class="home-top-grid">
         <article class="card card--streak">
           <p class="card__label">{{ t('progress.current_streak') }}</p>
-          <div class="card__big">{{ progressStore.streakDays }} <span>{{ t('progress.days') }}</span></div>
+          <div class="card__big">{{ progressStore.streakDays }} <span>{{ t('common.days_word', progressStore.streakDays) }}</span></div>
           <div class="streak-row">
             <span v-for="d in progressStore.weeklyDays" :key="d.date" class="streak-dot" :class="{ 'streak-dot--on': d.completed }">{{ d.label }}</span>
           </div>
@@ -52,7 +52,7 @@
         <div class="breathing-grid">
           <RouterLink v-for="b in breathingShortcuts" :key="b.id" :to="{ name: 'breathing', params: { type: b.id } }" class="breathing-chip">
             <Icon icon="lucide:wind" class="app-icon app-icon--sm" />
-            <span>{{ b.label }}</span>
+            <span>{{ t(b.labelKey) }}</span>
           </RouterLink>
         </div>
       </section>
@@ -90,7 +90,7 @@ onMounted(() => {
   progressStore.fetchFavorites()
 })
 
-const displayName = computed(() => userStore.firstName || 'friend')
+const displayName = computed(() => userStore.firstName || t('home.friend_fallback'))
 const greetingPart = computed(() => {
   const h = dayjs().hour()
   if (h < 12) return 'morning'
@@ -101,9 +101,9 @@ const greetingPart = computed(() => {
 const recommended = computed(() => productsStore.sessions.slice(0, 4))
 
 const breathingShortcuts = [
-  { id: 'box', label: 'Box 4-4-4' },
-  { id: '4-7-8', label: '4-7-8 calming' },
-  { id: 'sos', label: 'SOS reset 1 min' }
+  { id: 'box', labelKey: 'breathing.shortcut_box' },
+  { id: '4-7-8', labelKey: 'breathing.shortcut_478' },
+  { id: 'sos', labelKey: 'breathing.shortcut_sos' }
 ]
 
 function setMood(id) {

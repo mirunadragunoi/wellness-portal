@@ -10,7 +10,7 @@
     <div class="post-session__streak">
       <Icon icon="lucide:flame" class="streak-fire app-icon app-icon--xl" aria-hidden="true" />
       <div>
-        <p class="streak-value">{{ progressStore.streakDays }} {{ t('common.days') }}</p>
+        <p class="streak-value">{{ daysLabel(progressStore.streakDays) }}</p>
         <p class="streak-label">{{ t('player.streak_updated') }}</p>
       </div>
     </div>
@@ -48,7 +48,7 @@
           <div class="suggestion-card__img" :style="suggestionImgStyle(s)" />
           <div class="suggestion-card__info">
             <p class="suggestion-card__title">{{ s.title }}</p>
-            <p class="suggestion-card__meta">{{ Math.round(s.duration / 60) }} {{ t('explore.min') }}</p>
+            <p class="suggestion-card__meta">{{ minutesFromSeconds(s.duration) }}</p>
           </div>
         </div>
       </div>
@@ -68,6 +68,7 @@ import { useUIStore } from '@/stores/ui'
 import { useProductsStore } from '@/stores/products'
 import { cssBackgroundFromImageUrl } from '@/utils/productImageUrl'
 import { routeForProduct } from '@/utils/productKinds'
+import { daysLabel, minutesFromSeconds } from '@/utils/localeFormat'
 
 const { t }          = useI18n()
 const router         = useRouter()
@@ -157,7 +158,7 @@ function checkMood(id) {
   display: flex; align-items: center; gap: 14px;
   padding: 14px; border-radius: var(--radius);
   background: var(--bg-surface); border: 1px solid var(--border-subtle);
-  cursor: pointer; text-align: left;
+  cursor: pointer; text-align: start;
   transition: all var(--duration-fast); 
 }
 .suggestion-card:hover { border-color: var(--sky-200); transform: translateX(4px); }

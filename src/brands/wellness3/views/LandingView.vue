@@ -126,7 +126,7 @@ main {
 .reveal-4 { transition-delay: 300ms; }
 
 .quiz-float {
-  position: fixed; bottom: 32px; left: 32px; z-index: 60;
+  position: fixed; bottom: 32px; inset-inline-start: 32px; z-index: 60;
   display: flex; align-items: center; gap: 8px;
   padding: 12px 22px; border-radius: 100px;
   background: var(--bg-surface); color: var(--text-primary);
@@ -143,7 +143,7 @@ main {
 .quiz-float__icon { color: var(--sky-500); font-size: 16px; }
 
 @media (max-width: 640px) {
-  .quiz-float { bottom: 20px; left: 20px; right: 20px; justify-content: center; }
+  .quiz-float { bottom: 20px; inset-inline-start: 20px; inset-inline-end: 20px; justify-content: center; }
 }
 @media (max-width: 768px) {
   .landing--public :deep(.hero) {

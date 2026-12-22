@@ -33,6 +33,18 @@ const TYPE_MAP = {
 }
 
 const CATEGORY_KEYWORDS = ['stress', 'sleep', 'focus', 'anxiety', 'mindfulness', 'energy', 'relax', 'calm']
+// Same categories in Arabic titles (catalog on SA, language=ar). Stems, matched
+// as substrings, so "التوتر" and "توتري" both hit "توتر".
+export const CATEGORY_KEYWORDS_AR = {
+  stress: ['توتر', 'ضغط'],
+  sleep: ['نوم', 'النوم'],
+  focus: ['تركيز'],
+  anxiety: ['قلق'],
+  mindfulness: ['يقظة', 'الوعي'],
+  energy: ['طاقة', 'نشاط'],
+  relax: ['استرخاء'],
+  calm: ['هدوء', 'سكينة']
+}
 const CATEGORY_ALIASES = {
   motivational_speeches: 'motivational_speeches',
   motivational_speech: 'motivational_speeches',
@@ -47,7 +59,11 @@ function productCategory(p, fallbackType) {
 
   const codeLC = (p.code || '').toLowerCase()
   const titleLC = (p.title || '').toLowerCase()
-  return CATEGORY_KEYWORDS.find(c => codeLC.includes(c) || titleLC.includes(c)) || fallbackType
+  return (
+    CATEGORY_KEYWORDS.find(c => codeLC.includes(c) || titleLC.includes(c)) ||
+    Object.keys(CATEGORY_KEYWORDS_AR).find(c => CATEGORY_KEYWORDS_AR[c].some(w => titleLC.includes(w))) ||
+    fallbackType
+  )
 }
 
 /** Parse track length from API (seconds). Backend should expose e.g. duration_seconds on product JSON. */
@@ -115,11 +131,17 @@ export function mapProduct(p) {
   }
 }
 
+// The latest catalog request: an answer to an older one (e.g. still in the
+// previous language when the visitor switched) is dropped.
+let latestRequest = 0
+let pending = null
+
 export const useProductsStore = defineStore('products', {
   state: () => ({
     items: [],
     loading: false,
-    loaded: false
+    loaded: false,
+    error: null
   }),
 
   getters: {
@@ -129,18 +151,39 @@ export const useProductsStore = defineStore('products', {
   },
 
   actions: {
-    async fetchProducts() {
-      if (this.loading) return
+    /**
+     * Load the catalog in the current language. A second call while one is in
+     * flight shares it; `reload()` starts a fresh one (language switch).
+     * Failures are kept in `error` (views show a retry) instead of thrown.
+     */
+    fetchProducts() {
+      if (this.loading && pending) return pending
+      return this.reload()
+    },
+
+    async reload() {
+      const request = ++latestRequest
       this.loading = true
-      try {
-        const auth = useAuthStore()
-        const data = await api.getProducts(auth.accessCode)
-        this.items = (data.data || []).map(mapProduct)
-        this.loaded = true
-        void hydrateClientMediaDurations(this.items)
-      } finally {
-        this.loading = false
-      }
+      this.error = null
+      pending = (async () => {
+        try {
+          const auth = useAuthStore()
+          const data = await api.getProducts(auth.accessCode)
+          if (request !== latestRequest) return
+          this.items = (data.data || []).map(mapProduct)
+          this.loaded = true
+          void hydrateClientMediaDurations(this.items)
+        } catch (err) {
+          if (request !== latestRequest) return
+          this.error = err?.message || 'products_failed'
+        } finally {
+          if (request === latestRequest) {
+            this.loading = false
+            pending = null
+          }
+        }
+      })()
+      return pending
     },
 
     async fetchProductById(id) {

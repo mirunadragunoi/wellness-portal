@@ -60,12 +60,12 @@ function goToSession() {
   display: flex; align-items: flex-end; padding: 16px;
 }
 .moment-card__time-label {
-  position: absolute; top: 14px; left: 14px;
+  position: absolute; top: 14px; inset-inline-start: 14px;
   background: rgba(255,255,255,0.9); border-radius: 100px;
   padding: 4px 12px; font-size: 12px; font-weight: 600; color: var(--text-primary);
 }
 .moment-card__play {
-  margin-left: auto; padding: 10px 20px;
+  margin-inline-start: auto; padding: 10px 20px;
   background: rgba(255,255,255,0.9); border: none; border-radius: 100px;
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 13px; font-weight: 600; color: var(--text-primary); cursor: pointer;

@@ -197,12 +197,12 @@ const proofHtml = computed(() =>
   height: 28px;
   border-radius: 50%;
   border: 2px solid var(--bg);
-  margin-left: -8px;
+  margin-inline-start: -8px;
   flex-shrink: 0;
   overflow: hidden;
 }
 .hero__proof-avatar:first-child {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 .hero__proof-avatar img {
   width: 100%;

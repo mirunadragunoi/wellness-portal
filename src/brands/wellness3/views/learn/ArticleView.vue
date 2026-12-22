@@ -2,7 +2,7 @@
   <div class="article-view">
     <div class="container">
       <RouterLink to="/learn" class="article-view__back">
-        <Icon icon="lucide:arrow-left" class="app-icon app-icon--xs" aria-hidden="true" />
+        <Icon icon="lucide:arrow-left" class="rtl-flip app-icon app-icon--xs" aria-hidden="true" />
         {{ t('learn.title') }}
       </RouterLink>
 
@@ -20,7 +20,7 @@
 
           <!-- Meta -->
           <div class="article-content__meta">
-            <span class="article-content__time">{{ t('learn.read_time', { n: article.readTime }) }}</span>
+            <span class="article-content__time">{{ t('learn.read_time', { n: article.readTime }, article.readTime) }}</span>
             <span class="article-content__dot">·</span>
             <span class="article-content__date">{{ formatDate(article.datePublished) }}</span>
             <a
@@ -67,7 +67,7 @@
           <!-- Footer -->
           <div class="article-content__footer">
             <RouterLink to="/learn" class="article-footer-btn">
-              <Icon icon="lucide:arrow-left" class="app-icon app-icon--xs" aria-hidden="true" />
+              <Icon icon="lucide:arrow-left" class="rtl-flip app-icon app-icon--xs" aria-hidden="true" />
               {{ t('learn.more_articles') }}
             </RouterLink>
           </div>
@@ -80,7 +80,7 @@
             <p class="article-sidebar__body">{{ t('learn.ready_to_practice_body') }}</p>
             <RouterLink to="/explore" class="article-sidebar__btn">
               {{ t('learn.browse_sessions') }}
-              <Icon icon="lucide:chevron-right" class="app-icon app-icon--sm" aria-hidden="true" />
+              <Icon icon="lucide:chevron-right" class="rtl-flip app-icon app-icon--sm" aria-hidden="true" />
             </RouterLink>
           </div>
 
@@ -96,7 +96,7 @@
               <div class="related-item__img" :style="relStyle(rel)" />
               <div class="related-item__info">
                 <p class="related-item__title">{{ rel.title }}</p>
-                <p class="related-item__time">{{ t('learn.read_time', { n: rel.readTime }) }}</p>
+                <p class="related-item__time">{{ t('learn.read_time', { n: rel.readTime }, rel.readTime) }}</p>
               </div>
             </RouterLink>
           </div>
@@ -107,7 +107,7 @@
       <div v-else-if="!loading" class="article-view__not-found">
         <p>{{ t('learn.not_found') }}</p>
         <RouterLink to="/learn" class="article-view__back article-view__back--center">
-          <Icon icon="lucide:arrow-left" class="app-icon app-icon--xs" aria-hidden="true" />
+          <Icon icon="lucide:arrow-left" class="rtl-flip app-icon app-icon--xs" aria-hidden="true" />
           {{ t('learn.back_to_learn') }}
         </RouterLink>
       </div>
@@ -124,13 +124,16 @@ import { cssBackgroundFromImageUrl } from '@/utils/productImageUrl'
 import { translateTaxonomyLabel } from '@/utils/i18nLabels'
 import dayjs from 'dayjs'
 import { getMarket } from '@/config/market'
+import { longDateLabel } from '@/utils/localeFormat'
 
 const { t } = useI18n()
 const router = useRouter()
 const { article, related, loading } = useArticlePage()
 const isBookmarked = ref(false)
 
-const formatDate = (d) => dayjs(d).format(getMarket()?.dateFormat || 'MMMM D, YYYY')
+// A regulated market fixes its own date format (GB DD/MM/YYYY, SE YYYY-MM-DD);
+// elsewhere the long date follows the UI language (Arabic month names on SA).
+const formatDate = (d) => (getMarket()?.dateFormat ? dayjs(d).format(getMarket().dateFormat) : longDateLabel(d))
 
 function coverStyle(a) {
   const img = cssBackgroundFromImageUrl(a.thumbnail || a.banner, {
@@ -192,7 +195,7 @@ function listenAudio(a) {
 }
 .article-content__dot { color: var(--border-default); }
 .article-content__download {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 13px;
   font-weight: 600;
   color: var(--sky-700);
@@ -241,7 +244,7 @@ function listenAudio(a) {
 }
 :deep(.prose ol.article-reflect) {
   margin: 8px 0 28px;
-  padding-left: 1.35em;
+  padding-inline-start: 1.35em;
   font-size: 17px;
   line-height: 1.75;
   color: var(--text-secondary);
