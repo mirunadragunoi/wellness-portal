@@ -16,6 +16,21 @@ export function getMarket() {
 }
 
 /**
+ * Countries that are not a regulated market (no price notice, no market
+ * footer) but where the unverifiable claims are hidden too: landing
+ * percentages, "12,000+", testimonials, "no credit card required" and the
+ * 95% of the onboarding. Calmasoul SA (Mobimind / Mobily), 2026-12-22.
+ */
+const CLAIMS_FREE_COUNTRIES = {
+  wellness3: ['SA']
+}
+
+/** True where the outcome claims and testimonials must not be shown. */
+export function hidesClaims() {
+  return !!getMarket() || (CLAIMS_FREE_COUNTRIES[getBrandKey()] || []).includes(getCountryKey())
+}
+
+/**
  * Replace the market's placeholders that have a value. Unfilled placeholders
  * stay literal on purpose (see markets/calmasoul-gb.js).
  */

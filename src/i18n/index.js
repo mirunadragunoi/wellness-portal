@@ -30,6 +30,9 @@ import wellness3Ar from '@/brands/wellness3/i18n/locales/ar.json'
 // Market overlays (brand × country), merged last. Calmasoul GB: regulated
 // wording (no outcome claims, "Subscribe" CTAs), British spelling.
 import wellness3GbEn from '@/brands/wellness3/i18n/markets/gb.en.json'
+// Calmasoul SA: no outcome claims in onboarding (same rule as GB, see hidesClaims()).
+import wellness3SaEn from '@/brands/wellness3/i18n/markets/sa.en.json'
+import wellness3SaAr from '@/brands/wellness3/i18n/markets/sa.ar.json'
 
 import { getBrandConfig, getBrandKey, getCountry, getCountryKey } from '@/config/brand'
 import { getMarket } from '@/config/market'
@@ -57,7 +60,7 @@ const BRAND_LOCALES = {
 const BASE_LOCALES = { en: baseEn, ro: baseRo, cz: baseCz, sk: baseSk, lv: baseLv, fr: baseFr, se: baseSe, ar: baseAr }
 
 const MARKET_LOCALES = {
-  wellness3: { GB: { en: wellness3GbEn } }
+  wellness3: { GB: { en: wellness3GbEn }, SA: { en: wellness3SaEn, ar: wellness3SaAr } }
 }
 
 const brand = getBrandConfig()
