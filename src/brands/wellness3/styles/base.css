@@ -158,7 +158,7 @@ input[type=range].violet::-webkit-slider-thumb { background: var(--violet); }
 
 /* ── Mini player ── */
 .mini-player {
-  position: fixed; bottom: var(--bottom-bar-height); left: 0; right: 0; z-index: 80;
+  position: fixed; bottom: var(--bottom-bar-height); inset-inline: 0; z-index: 80;
   background: rgba(7,13,26,0.92); backdrop-filter: blur(20px);
   border-top: 1px solid rgba(167,139,250,0.2);
   padding: 10px var(--container-pad);
@@ -176,3 +176,32 @@ input[type=range].violet::-webkit-slider-thumb { background: var(--violet); }
   border-radius: var(--radius-full);
   transition: width 0.5s var(--ease-smooth);
 }
+
+/* ═══════════════════════════════════════════════
+   Arabic + right-to-left (Calmasoul SA)
+   <html lang="ar" dir="rtl"> is set by i18n/index.js. Flex and grid mirror by
+   themselves; component CSS uses logical properties (margin-inline-*,
+   inset-inline-*, text-align: start/end). NEW CSS: never left/right.
+   ═══════════════════════════════════════════════ */
+
+/* Cinzel / Nunito have no Arabic glyphs. The Arabic families are loaded only
+   for Arabic (i18n/index.js, LOCALE_FONT_HREF); Latin words inside Arabic text
+   (brand name, product titles) fall back to the brand fonts. */
+:root[lang="ar"] {
+  --font-display: 'Noto Naskh Arabic', 'Cinzel', Georgia, serif;
+  --font-body:    'IBM Plex Sans Arabic', 'Nunito', system-ui, sans-serif;
+}
+:root[lang="ar"] body { line-height: 1.75; }
+
+/* Letter-spacing breaks the joining of Arabic letters, and Arabic has no
+   capitals: neutralise both wherever the Latin design uses them. */
+:root[lang="ar"] body * {
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
+/* Direction-bound glyphs (arrows, chevrons, "next" icons) point the other way. */
+[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+
+/* Phone numbers, codes and other Latin runs keep their own order. */
+[dir="rtl"] .ltr-run { direction: ltr; unicode-bidi: isolate; }

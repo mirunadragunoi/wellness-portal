@@ -29,7 +29,7 @@
 
         <!-- Back nav -->
         <button type="button" class="session-view__back" @click="goBack">
-          <Icon icon="lucide:arrow-left" class="app-icon app-icon--sm" aria-hidden="true" />
+          <Icon icon="lucide:arrow-left" class="rtl-flip app-icon app-icon--sm" aria-hidden="true" />
           {{ t('common.back') }}
         </button>
       </div>
@@ -112,7 +112,7 @@ function goBack() {
 .session-view__back {
   position: fixed;
   top: 20px;
-  left: 24px;
+  inset-inline-start: 24px;
   z-index: 50;
   display: flex;
   align-items: center;

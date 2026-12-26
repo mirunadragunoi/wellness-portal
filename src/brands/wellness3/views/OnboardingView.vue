@@ -5,7 +5,7 @@
 
     <!-- Back button -->
     <button v-if="step > 1 && step < 8" type="button" class="onboarding__back" @click="step--">
-      <Icon icon="lucide:arrow-left" class="app-icon app-icon--xs" aria-hidden="true" />
+      <Icon icon="lucide:arrow-left" class="rtl-flip app-icon app-icon--xs" aria-hidden="true" />
       {{ t('common.back') }}
     </button>
 
@@ -82,7 +82,7 @@ function finish() {
   display: flex; flex-direction: column; position: relative;
 }
 .onboarding__back {
-  position: absolute; top: 64px; left: 24px;
+  position: absolute; top: 64px; inset-inline-start: 24px;
   background: none; border: none; cursor: pointer;
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 14px; color: var(--text-secondary); font-family: var(--font-body);

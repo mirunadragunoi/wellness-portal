@@ -8,7 +8,9 @@ export default {
   // Legal entity shown in Contact page intro. Calmasoul = DNA Mobile Content.
   companyName: 'DNA Mobile Content',
   apiBaseUrl: 'https://api.dnaperf.com',
-  countries: ['GB', 'CZ', 'RO', 'FR', 'SE'],
+  // SA = sa.calmasoul.com (Mobimind / Mobily): Arabic + English, no external
+  // registration URL yet, so signup CTAs use the internal /signup page.
+  countries: ['GB', 'CZ', 'RO', 'FR', 'SE', 'SA'],
   // GB is English only on Calmasoul (DMB launch); the legal pages exist in EN only.
   countryLanguages: { GB: ['en'] },
   // External registration ("premium landing") URLs per COUNTRY (from subdomain).

@@ -4,7 +4,7 @@
       <!-- Header -->
       <div class="breathing-view__header">
         <RouterLink to="/home" class="breathing-view__back">
-          <Icon icon="lucide:arrow-left" class="app-icon app-icon--xs" aria-hidden="true" />
+          <Icon icon="lucide:arrow-left" class="rtl-flip app-icon app-icon--xs" aria-hidden="true" />
           {{ t('common.back') }}
         </RouterLink>
         <div class="breathing-view__info">
@@ -46,7 +46,7 @@
             <Icon icon="lucide:check" class="app-icon app-icon--2xl" aria-hidden="true" />
           </div>
           <h2>{{ t('breathing.session_complete') }}</h2>
-          <p>{{ t('breathing.session_complete_body', { minutes: Math.round(totalDuration / 60) }) }}</p>
+          <p>{{ t('breathing.session_complete_body', { minutes: Math.round(totalDuration / 60) }, Math.round(totalDuration / 60)) }}</p>
           <div class="breathing-complete__btns">
             <button class="bc-btn bc-btn--primary" @click="reset">{{ t('breathing.practice_again') }}</button>
             <RouterLink to="/home" class="bc-btn bc-btn--ghost">{{ t('player.back_home') }}</RouterLink>
@@ -84,7 +84,7 @@ const {
   position: relative; overflow-x: hidden;
 }
 .breathing-view::before {
-  content: ''; position: absolute; top: -20%; left: -10%;
+  content: ''; position: absolute; top: -20%; inset-inline-start: -10%;
   width: 600px; height: 600px; border-radius: 50%;
   background: radial-gradient(circle, rgba(186,230,253,0.2) 0%, transparent 65%);
   animation: float-slow 20s ease-in-out infinite;

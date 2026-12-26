@@ -36,6 +36,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useProductsStore } from '@/stores/products'
 import { translateTaxonomyLabel } from '@/utils/i18nLabels'
+import { minutesFromSeconds } from '@/utils/localeFormat'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -57,8 +58,7 @@ function openPractice(id) {
 }
 
 function durationLabel(item) {
-  const m = Math.round((item.duration || 0) / 60)
-  return `${m} ${t('explore.min')}`
+  return minutesFromSeconds(item.duration || 0)
 }
 
 function thumbStyle(item) {
@@ -79,7 +79,7 @@ function thumbStyle(item) {
 .practice-card__thumb { height: 170px; display: flex; align-items: flex-end; padding: 12px; position: relative; }
 .practice-card__badge { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #e9ddff; background: rgba(7,13,26,0.55); border: 1px solid rgba(167,139,250,0.45); border-radius: var(--r-full); padding: 3px 9px; }
 .practice-card__dur {
-  position: absolute; top: 10px; right: 10px;
+  position: absolute; top: 10px; inset-inline-end: 10px;
   font-size: 11px; font-weight: 600; color: #fff;
   background: rgba(0, 0, 0, 0.62); padding: 4px 9px; border-radius: 8px;
 }

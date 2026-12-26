@@ -10,9 +10,9 @@
       <div class="reveal reveal-2"><LandingHowItWorks /></div>
       <div class="reveal reveal-3"><LandingPreview /></div>
       <!-- Outcome statistics and testimonials are claims we can't evidence:
-           hidden on regulated markets (Calmasoul GB, Ofcom). -->
-      <div v-if="!market" class="reveal reveal-2"><LandingMetrics /></div>
-      <div v-if="!market" class="reveal reveal-3"><LandingTestimonials /></div>
+           hidden on regulated markets (Calmasoul GB, Ofcom) and on SA. -->
+      <div v-if="!claimsHidden" class="reveal reveal-2"><LandingMetrics /></div>
+      <div v-if="!claimsHidden" class="reveal reveal-3"><LandingTestimonials /></div>
       <div class="reveal reveal-4"><LandingFinalCTA /></div>
     </main>
 
@@ -35,7 +35,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
-import { getMarket } from '@/config/market'
+import { getMarket, hidesClaims } from '@/config/market'
 import AppNavbarPublic   from '@/components/layout/AppNavbarPublic.vue'
 import LandingHero       from '@/components/landing/LandingHero.vue'
 import LandingFeatures   from '@/components/landing/LandingFeatures.vue'
@@ -47,6 +47,7 @@ import LandingFinalCTA   from '@/components/landing/LandingFinalCTA.vue'
 const { t } = useI18n()
 const authStore = useAuthStore()
 const market = getMarket()
+const claimsHidden = hidesClaims()
 
 // Lift the floating quiz button so it parks above the footer instead of
 // overlapping it (which would block clicks on the footer links).
@@ -126,7 +127,7 @@ main {
 .reveal-4 { transition-delay: 300ms; }
 
 .quiz-float {
-  position: fixed; bottom: 32px; left: 32px; z-index: 60;
+  position: fixed; bottom: 32px; inset-inline-start: 32px; z-index: 60;
   display: flex; align-items: center; gap: 8px;
   padding: 12px 22px; border-radius: 100px;
   background: var(--bg-surface); color: var(--text-primary);
@@ -143,7 +144,7 @@ main {
 .quiz-float__icon { color: var(--sky-500); font-size: 16px; }
 
 @media (max-width: 640px) {
-  .quiz-float { bottom: 20px; left: 20px; right: 20px; justify-content: center; }
+  .quiz-float { bottom: 20px; inset-inline-start: 20px; inset-inline-end: 20px; justify-content: center; }
 }
 @media (max-width: 768px) {
   .landing--public :deep(.hero) {

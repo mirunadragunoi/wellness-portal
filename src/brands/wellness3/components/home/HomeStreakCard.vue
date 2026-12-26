@@ -59,7 +59,7 @@ const isToday = (date) => dayjs(date).isSame(dayjs(), 'day')
 .streak-info { display: flex; flex-direction: column; gap: 2px; }
 .streak-number { font-family: var(--font-display); font-size: 36px; font-weight: 300; color: var(--text-primary); line-height: 1; }
 .streak-label  { font-size: 13px; color: var(--text-muted); font-weight: 500; }
-.streak-longest { text-align: right; }
+.streak-longest { text-align: end; }
 .streak-longest__label { display: block; font-size: 12px; color: var(--text-muted); }
 .streak-longest__value { font-size: 15px; font-weight: 600; color: var(--text-secondary); }
 

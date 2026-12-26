@@ -9,12 +9,12 @@
       <!-- Info -->
       <div class="mini-player__info">
         <p class="mini-player__title">{{ playerStore.currentSession?.title }}</p>
-        <BaseProgressBar :value="playerStore.progress" :height="2" />
+        <BaseProgressBar :value="playerStore.progress" :height="2" dir="ltr" />
       </div>
 
       <!-- Controls -->
       <div class="mini-player__controls" @click.stop>
-        <button type="button" class="mini-player__btn" @click="toggle" :aria-label="playerStore.isPlaying ? 'Pause' : 'Play'">
+        <button type="button" class="mini-player__btn" @click="toggle" :aria-label="playerStore.isPlaying ? $t('player.pause') : $t('player.play')">
           <Icon :icon="playerStore.isPlaying ? 'lucide:pause' : 'lucide:play'" class="app-icon app-icon--sm" />
         </button>
         <button type="button" class="mini-player__btn mini-player__btn--close" @click="closePlayer" :aria-label="$t('common.close')">
@@ -67,8 +67,8 @@ function closePlayer() {
 .mini-player {
   position: fixed;
   bottom: calc(var(--bottom-bar-height) + 8px);
-  left: 12px;
-  right: 12px;
+  inset-inline-start: 12px;
+  inset-inline-end: 12px;
   max-width: 520px;
   margin: 0 auto;
   height: var(--mini-player-height);

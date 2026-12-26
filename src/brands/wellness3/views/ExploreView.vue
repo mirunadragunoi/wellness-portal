@@ -11,7 +11,27 @@
       </div>
 
       <Transition name="fade" mode="out-in">
-        <div v-if="filtered.length" class="sessions-grid" :key="filtered.length">
+        <!-- App: conținutul nu s-a putut încărca (fără rețea / eroare) → mesaj + reîncercare (și automat la
+             revenirea rețelei), înaintea stărilor de mai jos; pe web e null -->
+        <component
+          :is="AppLoadError"
+          v-if="AppLoadError && !productsStore.loaded"
+          key="app-load-error"
+          :loading="productsStore.loading"
+          :reload="() => productsStore.fetchProducts()"
+        />
+        <!-- No catalog yet: say it is loading (or failed) instead of
+             "No sessions found", which read as an empty catalog. -->
+        <div v-else-if="!productsStore.loaded && productsStore.loading" key="loading" class="explore-view__empty" role="status">
+          <Icon icon="lucide:loader-circle" class="app-icon app-icon--2xl app-icon--muted explore-view__spin" />
+          <p>{{ t('explore.loading') }}</p>
+        </div>
+        <div v-else-if="!productsStore.loaded && productsStore.error" key="error" class="explore-view__empty" role="alert">
+          <Icon icon="lucide:cloud-off" class="app-icon app-icon--2xl app-icon--muted" />
+          <p>{{ t('explore.load_error') }}</p>
+          <button type="button" class="explore-view__retry" @click="productsStore.reload()">{{ t('common.retry') }}</button>
+        </div>
+        <div v-else-if="filtered.length" class="sessions-grid" :key="filtered.length">
           <ExploreSessionCard
             v-for="s in filtered" :key="s.id"
             :session="s"
@@ -19,14 +39,6 @@
             @favorite="progressStore.toggleFavorite($event)"
           />
         </div>
-        <!-- App: conținutul nu s-a putut încărca (fără rețea / eroare) → mesaj + reîncercare; pe web e null -->
-        <component
-          :is="AppLoadError"
-          v-else-if="AppLoadError && !productsStore.loaded"
-          key="app-load-error"
-          :loading="productsStore.loading"
-          :reload="() => productsStore.fetchProducts()"
-        />
         <div v-else key="empty" class="explore-view__empty">
           <Icon icon="lucide:search" class="app-icon app-icon--2xl app-icon--muted" />
           <p>{{ t('explore.no_results') }}</p>
@@ -62,6 +74,7 @@ const query          = ref('')
 const filters        = ref({ type: 'all', duration: 'all' })
 
 onMounted(() => {
+  // Also retries after an earlier failure (fetchProducts shares a request in flight).
   if (!productsStore.loaded) productsStore.fetchProducts()
 })
 
@@ -71,9 +84,10 @@ const filtered = computed(() => {
   if (query.value.trim()) {
     const q = query.value.toLowerCase()
     pool = pool.filter(s =>
-      s.title.toLowerCase().includes(q) ||
+      (s.title || '').toLowerCase().includes(q) ||
       s.category.toLowerCase().includes(q) ||
-      s.tags?.some(t => t.includes(q))
+      t(`explore.type_${inferExploreAudioType(s)}`).toLowerCase().includes(q) ||
+      s.tags?.some(tag => tag.includes(q))
     )
   }
   if (filters.value.type !== 'all') {
@@ -145,6 +159,15 @@ function playSession(session) {
   gap: 16px;
 }
 .explore-view__empty span { font-size: 40px; }
+.explore-view__spin { animation: explore-spin 1s linear infinite; }
+@keyframes explore-spin { to { transform: rotate(360deg); } }
+.explore-view__retry {
+  padding: 9px 20px; border-radius: var(--r-full, 999px);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.15));
+  background: rgba(255, 255, 255, 0.06); color: var(--text-primary);
+  font-family: var(--font-b); font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.explore-view__retry:hover { color: var(--violet); }
 .explore-view__empty p    { color: var(--text-secondary); font-size: 16px; }
 
 @media (max-width: 900px) {

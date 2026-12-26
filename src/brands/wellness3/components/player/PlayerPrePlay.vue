@@ -5,10 +5,10 @@
     </div>
 
     <div class="pre-play__content">
-      <span class="pre-play__category-badge">{{ session?.category }}</span>
+      <span class="pre-play__category-badge">{{ translateTaxonomyLabel(t, session?.category) }}</span>
       <h1 class="pre-play__title">{{ session?.title }}</h1>
       <p class="pre-play__meta">
-        {{ session?.type }} · {{ durationLabel }} · {{ session?.level }}
+        {{ translateTaxonomyLabel(t, session?.type) }} · {{ durationLabel }} · {{ t('explore.level_all') }}
       </p>
       <p class="pre-play__desc">{{ session?.description }}</p>
 
@@ -33,6 +33,8 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { translateTaxonomyLabel } from '@/utils/i18nLabels'
+import { minutesFromSeconds } from '@/utils/localeFormat'
 import { useProgressStore } from '@/stores/progress'
 import { sessionTypeIcon } from '@/constants/appIcons'
 import { sessionCoverStyle, sessionHasCoverImage } from '@/utils/productImageUrl'
@@ -49,8 +51,7 @@ const coverStyle = computed(() =>
   sessionCoverStyle(props.session, { size: 'cover', backgroundColor: 'var(--bg-muted)' })
 )
 const durationLabel = computed(() => {
-  const m = Math.round((props.session?.duration || 0) / 60)
-  return `${m} ${t('explore.min')}`
+  return minutesFromSeconds(props.session?.duration || 0)
 })
 </script>
 

@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 import { MOOD_ICONS } from '@/constants/appIcons'
 import { api } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
+import { weekdayLabel } from '@/utils/localeFormat'
 
 function scoreToMood(score) {
   const map = { 1: 'low', 2: 'foggy', 3: 'okay', 4: 'bright', 5: 'glowing' }
@@ -27,7 +28,7 @@ export const useMoodStore = defineStore('mood', {
         const opt = entry?.mood ? moodOptions.find(m => m.id === entry.mood) : null
         days.push({
           date,
-          label: dayjs().subtract(i, 'day').format('ddd'),
+          label: weekdayLabel(date, 'short'),
           mood: entry?.mood || null,
           icon: opt?.icon || null,
           value: entry ? moodValues[entry.mood] : null

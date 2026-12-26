@@ -5,7 +5,9 @@ const CATEGORY_KEYS = new Set([
   'focus',
   'mindfulness',
   'energy',
-  'habits'
+  'habits',
+  'relax',
+  'calm'
 ])
 
 const TYPE_KEYS = new Set([
@@ -15,7 +17,8 @@ const TYPE_KEYS = new Set([
   'sleep',
   'soundscape',
   'motivational_speeches',
-  'motivational'
+  'motivational',
+  'practice'
 ])
 
 const LABEL_ALIASES = {
@@ -32,7 +35,19 @@ const LOCALE_MAP = {
   en: 'en-US',
   ro: 'ro-RO',
   cz: 'cs-CZ',
-  sk: 'sk-SK'
+  sk: 'sk-SK',
+  lv: 'lv-LV',
+  fr: 'fr-FR',
+  se: 'sv-SE',
+  // Arabic wording with the Gregorian calendar and Western digits: plain
+  // 'ar-SA' defaults to the Hijri (Umm al-Qura) calendar and Arabic-Indic
+  // digits, which would not match the numbers shown elsewhere in the portal.
+  ar: 'ar-SA-u-ca-gregory-nu-latn'
+}
+
+/** BCP 47 tag for Intl formatting of a portal locale code. */
+export function intlLocale(locale) {
+  return LOCALE_MAP[locale] || LOCALE_MAP.en
 }
 
 export function normalizeLabelKey(value = '') {
@@ -48,14 +63,16 @@ export function normalizeLabelKey(value = '') {
 
 export function translateTaxonomyLabel(t, value) {
   const key = normalizeLabelKey(value)
-  if (!key) return ''
+  // A label in a non-Latin script (an Arabic category from the backend)
+  // normalises to '': show it as it came instead of an empty badge.
+  if (!key) return value ? String(value) : ''
   if (CATEGORY_KEYS.has(key)) return t(`explore.cat_${key}`)
   if (TYPE_KEYS.has(key)) return t(`explore.type_${key}`)
   return value
 }
 
 export function formatLocalizedDate(date, locale, options = {}) {
-  const formatterLocale = LOCALE_MAP[locale] || LOCALE_MAP.en
+  const formatterLocale = intlLocale(locale)
   const resolvedOptions = {
     weekday: 'long',
     month: 'long',

@@ -41,7 +41,7 @@ const options = [
   display: flex; align-items: center; gap: 16px;
   padding: 20px 24px; border-radius: var(--radius);
   background: var(--bg-surface); border: 2px solid var(--border-subtle);
-  cursor: pointer; text-align: left; width: 100%;
+  cursor: pointer; text-align: start; width: 100%;
   transition: all var(--duration-normal) var(--ease-smooth);
 }
 .option:hover { border-color: var(--sky-300); background: var(--sky-50); transform: translateX(4px); }

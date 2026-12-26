@@ -2,7 +2,7 @@
   <div class="practice-video-view">
     <div class="container">
       <button type="button" class="practice-video-back" @click="router.push({ name: 'practice' })">
-        <Icon icon="lucide:arrow-left" class="app-icon app-icon--sm" />
+        <Icon icon="lucide:arrow-left" class="rtl-flip app-icon app-icon--sm" />
         {{ t('common.back') }}
       </button>
 

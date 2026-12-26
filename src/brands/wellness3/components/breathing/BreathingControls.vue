@@ -10,7 +10,7 @@
           :disabled="isRunning"
           @click="emit('update:modelValue', sec)"
         >
-          {{ sec / 60 }} {{ t('explore.min') }}
+          {{ minutesLabel(sec / 60) }}
         </button>
       </div>
     </div>
@@ -35,6 +35,7 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n'
+import { minutesLabel } from '@/utils/localeFormat'
 const { t } = useI18n()
 defineProps({
   modelValue: Number,

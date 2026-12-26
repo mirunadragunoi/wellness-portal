@@ -24,7 +24,12 @@
       </div>
 
       <Transition name="fade" mode="out-in">
-        <div v-if="filtered.length" class="learn-grid" :key="activeCategory + query">
+        <div v-if="!productsStore.loaded && (productsStore.loading || productsStore.error)" key="loading" class="learn-view__empty" role="status">
+          <Icon :icon="productsStore.error ? 'lucide:cloud-off' : 'lucide:book-open'" class="app-icon app-icon--2xl app-icon--muted" />
+          <p>{{ productsStore.error ? t('common.error') : t('learn.loading') }}</p>
+          <button v-if="productsStore.error" type="button" class="tab-btn" @click="productsStore.reload()">{{ t('common.retry') }}</button>
+        </div>
+        <div v-else-if="filtered.length" class="learn-grid" :key="activeCategory + query">
           <article
             v-for="article in filtered"
             :key="article.id"
@@ -35,7 +40,7 @@
             @keydown.enter.prevent="goArticle(article.slug)"
           >
             <div class="learn-card__thumb" :style="thumbStyle(article)">
-              <span>{{ t('learn.read_time', { n: article.readTime }) }}</span>
+              <span>{{ t('learn.read_time', { n: article.readTime }, article.readTime) }}</span>
             </div>
             <div class="learn-card__body">
               <p class="learn-card__cat">{{ translateTaxonomyLabel(t, article.category) }}</p>
@@ -96,7 +101,9 @@ onMounted(() => {
 
 const allArticles = computed(() => {
   const api = productsStore.articles
-  if (api.length) return api.map(p => ({
+  // The English mock articles are only a demo for a portal without a catalog:
+  // never shown while the real catalog loads, or once it has loaded.
+  if (api.length || productsStore.loaded || productsStore.loading) return api.map(p => ({
     id: p.id, slug: String(p.id), category: p.category,
     title: p.title, excerpt: p.descriptionShort || '',
     readTime: p.readTimeMinutes || 5, thumbnail: p.thumbnail, banner: p.banner, thumbnailGradient: p.thumbnailGradient,
@@ -107,12 +114,13 @@ const allArticles = computed(() => {
 })
 
 const filtered = computed(() => {
+  // English and Arabic (SA catalog) title stems.
   const tabKeywords = {
-    stress: ['stress'],
-    sleep: ['sleep'],
-    focus: ['focus'],
-    habits: ['habit', 'routine'],
-    mindfulness: ['mindfulness', 'mindful']
+    stress: ['stress', 'توتر', 'ضغط'],
+    sleep: ['sleep', 'نوم'],
+    focus: ['focus', 'تركيز'],
+    habits: ['habit', 'routine', 'عادات', 'روتين'],
+    mindfulness: ['mindfulness', 'mindful', 'يقظة', 'الوعي', 'تأمل']
   }
   let pool = allArticles.value
   if (activeCategory.value !== 'all') {
@@ -229,7 +237,7 @@ function goArticle(slug) {
 }
 .learn-card__thumb span {
   position: absolute;
-  right: 10px;
+  inset-inline-end: 10px;
   top: 10px;
   font-size: 10px;
   padding: 4px 8px;

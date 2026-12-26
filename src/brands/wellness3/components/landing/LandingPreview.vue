@@ -23,7 +23,7 @@
                 <Icon icon="lucide:play" class="app-icon app-icon--sm" />
               </button>
             </div>
-            <div class="preview-card__meta-bottom">{{ t(card.typeKey) }} · {{ Math.round(card.duration / 60) }} {{ t('explore.min') }}</div>
+            <div class="preview-card__meta-bottom">{{ t(card.typeKey) }} · {{ minutesFromSeconds(card.duration) }}</div>
           </div>
           <div class="preview-card__body">
             <h4 class="preview-card__title">{{ t(card.titleKey) }}</h4>
@@ -34,7 +34,7 @@
       <div class="preview__cta">
         <RouterLink to="/signup" class="cta-btn">
           {{ t('preview.see_all_sessions') }}
-          <Icon icon="lucide:chevron-right" class="app-icon app-icon--sm" aria-hidden="true" />
+          <Icon icon="lucide:chevron-right" class="rtl-flip app-icon app-icon--sm" aria-hidden="true" />
         </RouterLink>
         <MarketPriceNotice compact class="preview__price" />
       </div>
@@ -44,6 +44,7 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n'
+import { minutesFromSeconds } from '@/utils/localeFormat'
 import { LANDING_IMAGES } from '@/constants/landingImages'
 import MarketPriceNotice from './MarketPriceNotice.vue'
 
@@ -111,7 +112,7 @@ const previewCards = [
 .preview-card__badge {
   position: absolute;
   top: 10px;
-  left: 10px;
+  inset-inline-start: 10px;
   z-index: 1;
   padding: 3px 10px;
   border-radius: var(--r-full);
@@ -158,8 +159,8 @@ const previewCards = [
 .preview-card__meta-bottom {
   position: absolute;
   bottom: 10px;
-  left: 12px;
-  right: 12px;
+  inset-inline-start: 12px;
+  inset-inline-end: 12px;
   color: rgba(255, 255, 255, 0.65);
   font-size: 11px;
   font-weight: 600;

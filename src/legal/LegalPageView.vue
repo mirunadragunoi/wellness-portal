@@ -170,6 +170,8 @@ const submitError = ref('')
 const submitMessage = ref('')
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '6LdDBHcqAAAAADmNepiNSpPMrtRUDwY7FTRds_72'
+// Portal language code → reCAPTCHA hl (ISO, unlike the portal's 'cz' / 'se').
+const RECAPTCHA_HL = { en: 'en', ro: 'ro', cz: 'cs', sk: 'sk', lv: 'lv', fr: 'fr', se: 'sv', ar: 'ar' }
 
 // `length` = expected digit count, `pattern` = prefix + length. CZ mobiles start
 // with 6 or 7; the others with the prefix shown. SE mobiles are 07x without the
@@ -180,7 +182,9 @@ const phoneCountries = [
   { code: 'RO', label: 'Romania', dialCode: '+40', hint: '7xxxxxxxx', length: 9, pattern: /^7\d{8}$/ },
   { code: 'CZ', label: 'Czech Republic', dialCode: '+420', hint: '6xxxxxxxx', length: 9, pattern: /^[67]\d{8}$/ },
   { code: 'SK', label: 'Slovakia', dialCode: '+421', hint: '9xxxxxxxx', length: 9, pattern: /^9\d{8}$/ },
-  { code: 'SE', label: 'Sweden', dialCode: '+46', hint: '7xxxxxxxx', length: 9, pattern: /^7\d{8}$/ }
+  { code: 'SE', label: 'Sweden', dialCode: '+46', hint: '7xxxxxxxx', length: 9, pattern: /^7\d{8}$/ },
+  // Saudi mobiles: 05x without the trunk zero, so 9 digits starting with 5.
+  { code: 'SA', label: 'Saudi Arabia', dialCode: '+966', hint: '5xxxxxxxx', length: 9, pattern: /^5\d{8}$/ }
 ]
 
 const selectedPhoneCountry = computed(() => {
@@ -367,7 +371,8 @@ function loadRecaptchaScript() {
     // Inject the script once.
     if (!document.querySelector('script[data-recaptcha-v2]')) {
       const script = document.createElement('script')
-      script.src = 'https://www.google.com/recaptcha/api.js?render=explicit'
+      // hl = the page language (otherwise the widget follows the browser).
+      script.src = `https://www.google.com/recaptcha/api.js?render=explicit&hl=${RECAPTCHA_HL[locale.value] || 'en'}`
       script.async = true
       script.defer = true
       script.dataset.recaptchaV2 = 'true'
@@ -485,7 +490,10 @@ async function loadContent() {
       contentHtml.value = toHtml(payload.content, payload)
     }
   } catch (error) {
-    errorMessage.value = error?.message || t('common.error')
+    // The technical text ("HTTP 404", the backend's error_description) is in
+    // English whatever the page language: keep it for the console only.
+    console.warn('[legal]', pageKey.value, error?.errorCode ?? '', error?.message ?? error)
+    errorMessage.value = t('common.error')
   } finally {
     isLoading.value = false
   }
@@ -503,6 +511,9 @@ async function loadContent() {
 }
 
 watch(pageKey, loadContent, { immediate: true })
+// Two-language countries (SA: Arabic / English): the texts come from the
+// backend per language, so reload them when the visitor switches.
+watch(locale, loadContent)
 
 onBeforeUnmount(() => {
   recaptchaWidgetId.value = null

@@ -13,7 +13,7 @@
       <!-- Track info -->
       <div class="audio-player__info">
         <h2 class="audio-player__title">{{ session?.title }}</h2>
-        <p class="audio-player__meta">{{ session?.category }} · {{ session?.type }}</p>
+        <p class="audio-player__meta">{{ translateTaxonomyLabel($t, session?.category) }} · {{ translateTaxonomyLabel($t, session?.type) }}</p>
       </div>
 
       <!-- Progress bar -->
@@ -58,6 +58,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { usePlayerStore } from '@/stores/player'
+import { translateTaxonomyLabel } from '@/utils/i18nLabels'
 import { useAudioPlayer } from '@/composables/useAudioPlayer'
 import { sessionTypeIcon } from '@/constants/appIcons'
 import { cssBackgroundFromImageUrl, sessionHasCoverImage } from '@/utils/productImageUrl'
@@ -106,14 +107,14 @@ function onProgressClick(e) {
 }
 .audio-player__bg {
   position: absolute;
-  top: var(--navbar-height); right: 0; bottom: 0; left: 0;
+  top: var(--navbar-height); inset-inline-end: 0; bottom: 0; inset-inline-start: 0;
   background-size: cover;
   background-position: center;
   background-color: var(--bg-surface);
 }
 .audio-player__overlay {
   position: absolute;
-  top: var(--navbar-height); right: 0; bottom: 0; left: 0;
+  top: var(--navbar-height); inset-inline-end: 0; bottom: 0; inset-inline-start: 0;
   background: linear-gradient(180deg, rgba(7,13,26,0.2) 0%, rgba(7,13,26,0.65) 50%, rgba(7,13,26,0.92) 100%);
 }
 
@@ -139,7 +140,9 @@ function onProgressClick(e) {
 }
 .audio-player__meta { font-size: 14px; color: rgba(255,255,255,0.85); text-transform: capitalize; text-shadow: 0 1px 6px rgba(0,0,0,0.4); }
 
-.audio-player__progress { width: 100%; cursor: pointer; }
+.audio-player__progress { width: 100%; cursor: pointer; direction: ltr; }
+/* Media controls stay left-to-right in RTL (Material guideline): time runs left→right everywhere. */
+.audio-player__controls { direction: ltr; }
 .progress-track {
   height: 5px; background: var(--bg-muted);
   border-radius: 100px; position: relative; margin-bottom: 10px;

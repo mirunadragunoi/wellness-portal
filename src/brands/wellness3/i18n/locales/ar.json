@@ -1,49 +1,49 @@
 {
   "brand": {
-    "name": "[EN] Calmasoul",
-    "tagline": "[EN] Restore Your Soul",
-    "description": "[EN] Guided meditations, breathing rituals, and deep-focus tools for a calmer nervous system."
+    "name": "Calmasoul",
+    "tagline": "أعِد إلى روحك سكينتها",
+    "description": "تأملات موجّهة، وطقوس تنفّس، وأدوات للتركيز العميق من أجل جهاز عصبي أكثر هدوءًا."
   },
   "nav": {
-    "cta": "[EN] Begin"
+    "cta": "ابدأ"
   },
   "hero": {
-    "badge": "[EN] Your path to inner peace",
-    "title_em": "[EN] stillness",
-    "title_line2": "[EN] within",
-    "subtitle": "[EN] Guided meditations, breathing rituals, and deep-focus tools designed for a calmer nervous system.",
-    "cta_primary": "[EN] Begin Your Journey",
-    "cta_secondary": "[EN] Log in"
+    "badge": "طريقك إلى السلام الداخلي",
+    "title_em": "السكينة",
+    "title_line2": "في داخلك",
+    "subtitle": "تأملات موجّهة، وطقوس تنفّس، وأدوات للتركيز العميق صُمّمت من أجل جهاز عصبي أكثر هدوءًا.",
+    "cta_primary": "ابدأ رحلتك",
+    "cta_secondary": "تسجيل الدخول"
   },
   "footer": {
-    "copy": "[EN] © 2026 Calmasoul. All rights reserved."
+    "copy": "© 2026 Calmasoul. جميع الحقوق محفوظة."
   },
   "auth": {
-    "signup_title": "[EN] Create your account",
-    "signup_subtitle": "[EN] Enter your phone number and access code to start your personalized journey.",
-    "login_subtitle": "[EN] Log in using your access code.",
-    "phone_label": "[EN] Phone number",
-    "phone_placeholder": "[EN] +40 700 000 000",
-    "signup_btn": "[EN] Create account",
-    "login_btn": "[EN] Log in",
-    "signup_link": "[EN] Sign up",
-    "no_code": "[EN] Don't have an access code yet?",
-    "no_code_info": "[EN] Access codes are provided with your wellness subscription. Contact your provider.",
-    "invalid_code": "[EN] Invalid access code. Please check and try again."
+    "signup_title": "أنشئ حسابك",
+    "signup_subtitle": "أدخل رقم هاتفك ورمز الدخول لتبدأ رحلتك المخصّصة.",
+    "login_subtitle": "سجّل الدخول باستخدام رمز الدخول.",
+    "phone_label": "رقم الهاتف",
+    "phone_placeholder": "+966 50 000 0000",
+    "signup_btn": "إنشاء حساب",
+    "login_btn": "تسجيل الدخول",
+    "signup_link": "اشترك",
+    "no_code": "ليس لديك رمز دخول بعد؟",
+    "no_code_info": "يصلك رمز الدخول مع اشتراكك في خدمة العافية. تواصل مع مزوّد الخدمة.",
+    "invalid_code": "رمز الدخول غير صالح. يُرجى التحقق والمحاولة مرة أخرى."
   },
   "onboarding": {
-    "step4_body": "[EN] Calmasoul has helped thousands of people reduce stress and sleep better."
+    "step4_body": "ساعدت Calmasoul آلاف الأشخاص على تخفيف التوتر والنوم بشكل أفضل."
   },
   "home": {
-    "recommended_title": "[EN] Recommended sessions"
+    "recommended_title": "جلسات مقترحة"
   },
   "learn": {
-    "subtitle": "[EN] Science-backed articles for calm, recovery, and focus."
+    "subtitle": "مقالات مدعومة بالعلم من أجل الهدوء والتعافي والتركيز."
   },
   "progress": {
-    "title": "[EN] Your progress"
+    "title": "تقدّمك"
   },
   "profile": {
-    "title": "[EN] Your profile"
+    "title": "ملفك الشخصي"
   }
 }

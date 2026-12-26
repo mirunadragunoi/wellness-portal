@@ -16,7 +16,10 @@ export const COUNTRIES = {
   RO: { code: 'RO', defaultLanguage: 'ro', languages: ['ro'] },
   LV: { code: 'LV', defaultLanguage: 'lv', languages: ['lv'] },
   FR: { code: 'FR', defaultLanguage: 'fr', languages: ['fr'] },
-  SE: { code: 'SE', defaultLanguage: 'se', languages: ['se'] }
+  SE: { code: 'SE', defaultLanguage: 'se', languages: ['se'] },
+  // Saudi Arabia (Calmasoul via Mobimind, operator Mobily): Arabic by default,
+  // English on demand. Arabic is right-to-left — see RTL_LOCALES in i18n/index.js.
+  SA: { code: 'SA', defaultLanguage: 'ar', languages: ['ar', 'en'] }
 }
 
 /**
@@ -33,7 +36,8 @@ const SUBDOMAIN_COUNTRY = {
   ro: 'RO',
   lv: 'LV',
   fr: 'FR',
-  se: 'SE'
+  se: 'SE',
+  sa: 'SA'
 }
 
 export function subdomainToCountry(subdomain) {
