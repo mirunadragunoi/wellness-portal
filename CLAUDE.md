@@ -43,7 +43,8 @@ src/
 │   #   constants/  appIcons.js, landingImages.js
 │   #   styles/     variables.css, base.css, typography.css, animations.css, utilities.css
 │   #   assets/     landing/ + logo-uri
-│   #   i18n/locales/ {en,ro,cz,sk}.json (overrides — doar diferențele față de base)
+│   #   i18n/locales/ {lang}.json (overrides — doar diferențele față de base)
+│   #   i18n/markets/ {country}.{lang}.json (doar wellness3: gb.en, sa.en, sa.ar — overlay de piață, încărcat ultimul)
 │   #
 │   # ALIAS: vite.config.js redirecționează @/views/, @/components/, @/styles/, @/assets/,
 │   # @/constants/ → src/brands/$brand/... pentru BRANDUL ACTIV (toate, inclusiv wellness).
@@ -66,11 +67,12 @@ src/
 │
 ├── config/
 │   ├── brand.js                   # Resolver brand + country (din env / hostname / ?country=)
-│   ├── countries.js               # COUNTRIES (GB/CZ/SK/RO/LV/FR/SE), subdomainToCountry, getCountryConfig
+│   ├── market.js                  # getMarket() (GB/SE Calmasoul), fillPlaceholders(), hidesClaims()
+│   ├── countries.js               # COUNTRIES (GB/CZ/SK/RO/LV/FR/SE/SA), subdomainToCountry, getCountryConfig
 │   └── brands/
 │       ├── wellness.js            # Harmonoria — apiBase rvdhub, portalName "Harmonoria", companyName "Runvas Digital", countries: GB+SK+LV+CZ
 │       ├── wellness2.js           # Innerawake — apiBase dnaperf, portalName "Innerawake", companyName "DNA Mobile Content", countries: GB+RO
-│       └── wellness3.js           # Calmasoul — apiBase dnaperf, portalName "Calmasoul", companyName "DNA Mobile Content", countries: GB+CZ+RO+FR+SE
+│       └── wellness3.js           # Calmasoul — apiBase dnaperf, portalName "Calmasoul", companyName "DNA Mobile Content", countries: GB+CZ+RO+FR+SE+SA
 │
 ├── services/
 │   └── api.js                     # `request()` — auto-injectează `portal_name` + `country` (UPPER) + `language` (lower)
@@ -78,9 +80,9 @@ src/
 │
 ├── stores/                      # auth, mood, player, products, progress, ui, user (Pinia + persist)
 ├── composables/                 # useAudioPlayer, useArticlePage, useBreathing, useGreeting, useNativePracticeVideoProgress
-├── utils/                       # articleContent, audioDuration, cookies, productImageUrl, productKinds
+├── utils/                       # articleContent, audioDuration, cookies, i18nLabels, localeFormat (unități/zile/date localizate, plurale), productImageUrl, productKinds
 ├── data/                        # sessions.js, articles.js, phrases.js (mock — în uz parțial, deprecated treptat)
-├── i18n/                        # index.js + locales/{en,ro,cz,sk,lv,fr,se}.json BASE neutru (overrides în brands/*/i18n/locales/)
+├── i18n/                        # index.js + locales/{en,ro,cz,sk,lv,fr,se,ar}.json BASE neutru (overrides în brands/*/i18n/locales/)
 ├── router/                      # index.js
 ├── App.vue
 └── main.js
@@ -115,8 +117,8 @@ Folosit în ~16 call-site-uri (HomeRecommended/HomeMomentOfDay/ExploreView/Profi
 
 **Auto-inject pe toate apelurile** (din `services/api.js`):
 - `portal_name` = brand identifier (`Harmonoria` / `Innerawake` / `Calmasoul`)
-- `country` = cod țară 2 litere UPPERCASE (`GB` / `CZ` / `SK` / `RO` / `LV` / `FR` / `SE`) — Regatul Unit e `GB` din 2026-11-09 (`billing.country` id 1 redenumit din `UK`; backend-ul caută țara după cod, deci `UK` nu mai răspunde)
-- `language` = cod limbă 2 litere lowercase (`en` / `ro` / `cz` / `sk` / `lv` / `fr` / `se`) — `cz` (ISO `cs`) și `se` (ISO `sv`; `se` e de fapt codul limbii sami de nord) sunt coduri derivate din țară, nu ISO. **Nu le „corecta"** — backend-ul caută conținutul pe ele. Ce declară pagina în `<html lang>` e altă valoare: `htmlLang` din `config/markets/*`
+- `country` = cod țară 2 litere UPPERCASE (`GB` / `CZ` / `SK` / `RO` / `LV` / `FR` / `SE` / `SA`) — Regatul Unit e `GB` din 2026-11-09 (`billing.country` id 1 redenumit din `UK`; backend-ul caută țara după cod, deci `UK` nu mai răspunde)
+- `language` = cod limbă 2 litere lowercase (`en` / `ro` / `cz` / `sk` / `lv` / `fr` / `se` / `ar`) — `cz` (ISO `cs`) și `se` (ISO `sv`; `se` e de fapt codul limbii sami de nord) sunt coduri derivate din țară, nu ISO. **Nu le „corecta"** — backend-ul caută conținutul pe ele. Ce declară pagina în `<html lang>` e altă valoare: `htmlLang` din `config/markets/*`
 
 Pentru GET: ca query params. Pentru POST/PUT: în body.
 
@@ -207,6 +209,7 @@ Pentru GET: ca query params. Pentru POST/PUT: în body.
 http://localhost:5173/?country=cz   # forțează CZ pe brand-ul curent (dacă e în allow-list)
 http://localhost:5173/?country=sk   # SK
 http://localhost:5173/?country=se   # SE (doar pe wellness3 — vezi allow-list-ul brandului)
+http://localhost:5173/?country=sa   # SA (doar pe wellness3; arabă, RTL)
 http://localhost:5173/?country=GB   # GB (sau orice case)
 ```
 Override-ul prinde doar dacă country e în allow-list-ul brand-ului. Altfel cade pe default.
@@ -286,7 +289,7 @@ Implementat 2026-12-22 (branch `feature/calmasoul-ksa-arabic`), după `BRIEF_Cal
 - **reCAPTCHA v2** blochează butonul de submit în UI. ⚠ **Backend-ul NU verifică `recaptcha_token`** (nicio referință în RVDPlatform): singura protecție reală sunt limitele pe IP (`2027`, `2053`). Pentru protecție adevărată, verificarea trebuie adăugată pe backend. Site key din `VITE_RECAPTCHA_SITE_KEY` (are fallback hardcodat în fișier). Widget-ul se re-randează la schimbarea temei; token-ul se resetează după fiecare submit și pe `expired-callback`.
 - **Țara formularului** = `locale === 'ro'` → `RO`, altfel `getCountryKey()`. Se poate schimba în runtime (selector limbă) → `watch` resetează inputul ca să nu rămână cifre de la țara precedentă.
 - **Validare telefon** (`phoneCountries`, doar cifre, tăiat la `length`): GB `/^7\d{9}$/`, RO `/^7\d{8}$/`, CZ `/^[67]\d{8}$/` (mobilele cehe încep cu **6 SAU 7** — fix în 9887e22), SK `/^9\d{8}$/`, SE `/^7\d{8}$/` (mobilele suedeze = `07x` fără zeroul de trunchi). Validarea e doar UX-gating pentru buton; verificarea autoritativă o face backend-ul (`error_code` 2031).
-- **Error codes → mesaje localizate** (`legal.unsubscribe_form.*` în toate locale-urile `{en,ro,cz,sk,lv,fr,se}.json`). `request()` din `api.js` pune `error_code` din body pe `err.errorCode`, deci handler-ul nu vede „HTTP 500":
+- **Error codes → mesaje localizate** (`legal.unsubscribe_form.*` în toate locale-urile `{en,ro,cz,sk,lv,fr,se,ar}.json`). `request()` din `api.js` pune `error_code` din body pe `err.errorCode`, deci handler-ul nu vede „HTTP 500":
   | Cod | Cheie i18n | Afișare |
   |------|----------------------|----------|
   | 2057 | `already_canceled` | mesaj **pozitiv** (`submitMessage`), nu eroare roșie — starea dorită e deja atinsă |
@@ -332,12 +335,13 @@ Comportament cerut explicit de user: audio-ul curent NU se oprește la navigare,
 - Multi-language i18n (en, ro, cz, sk, lv, fr, se, ar), o limbă per țară în afară de SA (ar/en); selector în navbar + persist în cookie, activ doar pe țări cu 2+ limbi (SA)
 - RTL complet pentru arabă pe Calmasoul (vezi secțiunea Calmasoul SA)
 - User-action logging (602 launch / 603 page_view / 604 consumption) → `store.portal_event_log` via `api.logEvent` (fire-and-forget; necesită endpoint backend `POST /wellness/logEvent`)
-- Formular de dezabonare cu reCAPTCHA v2, validare telefon per țară (GB/RO/CZ/SK/SE) și mesaje localizate pe error-code-urile backend (2057/2048/2031/2027/2053)
+- Formular de dezabonare cu reCAPTCHA v2, validare telefon per țară (GB/RO/CZ/SK/SE/SA) și mesaje localizate pe error-code-urile backend (2057/2048/2031/2027/2053)
 
 ### În tranziție / parțial
 - **Migrare mock → API:** multe componente încă referă `thumbnailGradient` (placeholder) în loc de `thumbnail`/`banner` reale. Pattern recurent de bug-uri "imaginile nu apar pe X".
 - **Brand override inline rendering:** wellness2/wellness3 randează frecvent inline în loc să folosească componentele partajate — fix-urile trebuie aplicate și în `src/brands/*/views/`.
 - **Traduceri ro/cz/sk:** fișierele locale există ca stub-uri `{}`. Sursa de adevăr = `src/i18n/locales/en.json` (434 chei-frunză) + brand overrides. Audit hardcoded EN finalizat — toate textele vizibile (titluri, butoane, labels, placeholder, tooltips, aria-labels) trec prin `t()`. User-ul va completa traducerile cu altă sesiune Claude.
+- **`ar` (arabă, Calmasoul SA):** base + override complete (paritate cu `en.json`, 461 chei efective pe Calmasoul), revizuite de un agent Claude separat (38 corecturi aplicate, 2026-12-22). Fișierul de revizuire pentru owner: `calmasoul_ui_ar_review.csv` în Drive (`MOBIMIND KSA IRAQ\calmasoul_ar\`). **Nerevizuite de un vorbitor nativ saudit** — recomandat înainte de lansare. ⚠ Cheile noi adăugate pentru arabă (`common.minutes_n`, `days_n`, `explore.loading`, `cat_relax`...) există doar în `en`/`ar`; celelalte limbi cad pe engleză pentru ele.
 - **`se` (suedeză):** base + override Calmasoul complete (paritate 434/434 chei cu `en.json`), dar **nerevizuite de un vorbitor nativ** — intră în aceeași revizuire ca textele legale suedeze, înainte de lansare.
 
 ### Lipsește / De făcut
@@ -349,4 +353,8 @@ Comportament cerut explicit de user: audio-ul curent NU se oprește la navigare,
 ---
 
 ## Task-uri în lucru
-- [ ] (niciun task activ momentan)
+- [ ] **Calmasoul SA — lansare** (cod pe `main` din 2026-12-22, `89193b9`; încă nedeployat). Ordinea la owner (Angelo): (1) cele 3 scripturi SQL de backend + restart flaskapplication; (2) DNS `sa.calmasoul.com` → aceeași distribuție CloudFront ca `www.calmasoul.com`, adăugat ca nume alternativ (certificat ACM `us-east-1` pentru `sa.` dacă nu e `*.calmasoul.com`); (3) deploy-ul Calmasoul obișnuit (scriptul nu e în repo-ul ăsta), apoi `curl -sI https://www.calmasoul.com/ | grep -i last-modified` = data deploy-ului — pe 2026-11-16 un deploy nu ajunsese pe server; (4) verificare în browser pe `sa.calmasoul.com`, arabă și engleză.
+- [ ] **Calmasoul SA — de la backend:** pagini legale / FAQ / About / Contact pentru SA (azi nu există în baza de date, în nicio limbă; textele sunt în `calmasoul_legal_review_ar.csv`); titlurile încă engleze în `language=ar` (32 audio type 6, articolele 1802–1807 și 1840–1845, unele descrieri video); typo „Meditation for Strees Relief”.
+- [ ] **Calmasoul SA — abonare:** landing-ul Mobily vine separat → o linie în `registrationUrls.SA` (`wellness3.js`). Până atunci `/signup` intern.
+- [ ] **SOS → `med-010`** (`AppSOSOverlay`): id mock, nu există în catalogul real, deci butonul de sesiune SOS nu merge pe nicio piață. Lăsat neschimbat (era marcat intenționat); de decis.
+- [ ] **Movingvita RO** (alt repo: `webportal`, `portal_setup/Movingvita/views/Home.vue`): linkurile „Gestionează abonamentul/abonarea” ascunse pe RO — **necomis** la 2026-12-22 (în `webportal` mai e o modificare străină în `package.json`, de neatins).
