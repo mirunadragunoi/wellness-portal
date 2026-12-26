@@ -32,8 +32,9 @@ html[dir='rtl'] .icon--dir {
   transform: scaleX(-1);
 }
 
-/* 4. Valori numerice și intervale („5–10 min”) izolate de algoritmul bidi. */
-html[dir='rtl'] :is(time, .duration, [class*='duration'], [class*='__time'], [class*='__count']) {
-  unicode-bidi: isolate;
-  direction: ltr;
+/* 4. Duratele și valorile numerice: izolate, cu direcția dată de propriul text („5 دقائق” de la dreapta
+      la stânga, „5–10 min” netradus de la stânga la dreapta). Fără `direction: ltr`: ar inversa textele
+      traduse și ar opri oglindirea grilelor (.duration-grid). */
+html[dir='rtl'] :is(time, .duration, [class*='__time'], [class*='__count']) {
+  unicode-bidi: plaintext;
 }
