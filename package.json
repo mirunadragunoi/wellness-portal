@@ -14,6 +14,7 @@
     "build:wellness2": "vite build --mode wellness2",
     "build:wellness3": "vite build --mode wellness3",
     "preview": "vite preview",
+    "test": "node --test src/platform/durations.test.js",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore"
   },
   "dependencies": {

@@ -3,6 +3,9 @@
  * omits duration for MP3 (type 6) and direct MP4 / file practice videos (type 5).
  */
 
+import { IS_APP } from '@/config/platform'
+import { planDurationJobs, rememberDuration } from '@/platform/durations'
+
 function isEmbedWatchUrl(url) {
   return /youtube\.com|youtu\.be|vimeo\.com/i.test(url || '')
 }
@@ -108,6 +111,7 @@ export async function hydrateClientMediaDurations(products, concurrency = 4) {
       jobs.push({ p, url: practiceDirectVideoUrl(p), probe: probeVideoDurationSeconds })
     }
   }
+  if (IS_APP) planDurationJobs(jobs)
   if (!jobs.length) return
 
   let i = 0
@@ -116,6 +120,7 @@ export async function hydrateClientMediaDurations(products, concurrency = 4) {
       const { p, url, probe } = jobs[i++]
       const sec = await probe(url)
       if (sec > 0) p.duration = sec
+      if (IS_APP && sec > 0) rememberDuration(url, sec)
     }
   }
   const n = Math.min(concurrency, jobs.length)

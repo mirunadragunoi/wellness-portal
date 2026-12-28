@@ -12,6 +12,7 @@
 import dayjs from 'dayjs'
 import { i18n } from '@/i18n'
 import { intlLocale } from '@/utils/i18nLabels'
+import { IS_APP } from '@/config/platform'
 
 function t(...args) {
   return i18n.global.t(...args)
@@ -34,6 +35,8 @@ export function minutesLabel(minutes) {
 
 /** Duration in seconds shown as whole minutes. */
 export function minutesFromSeconds(seconds) {
+  // App: 0 = the length is not known yet (or cannot be read), not a 0-minute session.
+  if (IS_APP && !(Number(seconds) > 0)) return '—'
   return minutesLabel((Number(seconds) || 0) / 60)
 }
 
